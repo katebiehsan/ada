@@ -573,6 +573,8 @@ function preboot() {
   warm = engine.run('void main() { }\n', { name: 'Warmup' }).then(
     res => { if (!res.stopped) { syncEl.dataset.s = 'ok'; bootEl.textContent = 'Java 25 bereit'; } },
     () => { syncEl.dataset.s = 'slow'; bootEl.textContent = 'Java noch nicht geladen'; });
+  // Erst wenn Java laeuft, den Rest fuer offline holen, damit der Start nicht warten muss.
+  warm.then(() => window.Offline?.start());
 }
 
 let queue = [], flushT = 0, errText = '', askT = 0, tickT = 0;
@@ -731,6 +733,7 @@ function finish(r, res) {
   const dur = elapsed(r);
   endRun();
   if (res.stopped) return;
+  syncEl.dataset.s = 'ok'; bootEl.textContent = 'Java 25 bereit'; // auch wenn der Lauf den Warmlauf ersetzt hat
   // Nach einer Eingabe braucht Java einen Neustart: gleich im Hintergrund, mit etwas Luft zum Speichern
   if (r.sent) setTimeout(() => { if (!S.run) { engine.stop(); preboot(); } }, 300);
   const file = r.base + '.java';
@@ -968,8 +971,14 @@ function infoSheet() {
       h('li', null, M + ' + J klappt die Konsole, ' + M + ' + K leert sie.'),
       h('li', null, M + ' + S speichert, Tab rückt ein.'))),
     h('div', null, h('h4', null, 'Java'), h('p', null, 'Echtes Java 25 (javac und JVM) auf diesem Gerät. Tests mit @Test laufen mit JUnit 4 oder 5. ', h('a', { href: './test.html' }, 'Selbsttest'))),
+    h('div', null, h('h4', null, 'Offline'), offlineLine()),
     h('div', null, h('h4', null, 'Speicher'), h('p', null, 'Deine Dateien liegen nur auf diesem Gerät. Sichern und auf andere Geräte bringen geht über Teilen und Importieren.')),
     h('div', null, h('p', { class: 'muted' }, 'java-web (AGPL-3.0) · CodeMirror (MIT) · JetBrains Mono (OFL) · JUnit (EPL) · Hamcrest (BSD)'))));
+}
+function offlineLine() {
+  const p = h('p', { 'aria-live': 'polite' });
+  if (window.Offline) window.Offline.watch(t => { p.textContent = t; });
+  return p;
 }
 function toggle(label, key, help) {
   const on = S.pref[key] !== false;
