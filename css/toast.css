@@ -1,0 +1,60 @@
+/* Second Brain – ein Toast für alle Bereiche (nach Emils Sonner, dunkel).
+   Gleitet von unten herein, nach unten wegwischen, pausiert bei Berührung und im Hintergrund.
+   Mehrere stapeln sich; Antippen des Stapels fächert ihn auf. Status nur über die Sonner-Farben. */
+.sbt-toaster {
+  --sbt-bottom: 20px;
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sbt-bottom)); z-index: 1000;
+  width: min(356px, calc(100vw - 32px)); height: 0; margin: 0; padding: 0; list-style: none; transform: translateX(-50%);
+  font-family: -apple-system, system-ui, sans-serif; }
+body.v-kartei .sbt-toaster { --sbt-bottom: 92px; }   /* über den Bewertungsknöpfen, wie bisher */
+.sbt {
+  position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 14px;
+  background: var(--sb-surface); border: 1px solid var(--sb-line); border-radius: 12px; color: var(--sb-ink);
+  font-size: 15px; line-height: 1.4; text-align: left;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  transform: translateY(calc(100% + 24px)); opacity: 0;
+  transition: transform 400ms ease, opacity 400ms ease; will-change: transform;
+}
+.sbt[data-mounted] { opacity: 1; transform: translateY(var(--y)) scale(var(--s)); }
+.sbt-toaster:not([data-expanded]) .sbt[data-i="3"] { opacity: 0; pointer-events: none; }
+.sbt-toaster:not([data-expanded]) .sbt:not([data-i="0"]) > :not(.sbt-ic) { opacity: 0; pointer-events: none; }
+.sbt[data-removed] { opacity: 0; transform: translateY(calc(100% + 24px)); transition-duration: 200ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1); }
+.sbt[data-swiped] { transform: translateY(calc(100% + 40px)) !important; }
+.sbt-ic { flex: none; width: 22px; height: 22px; display: grid; place-items: center; color: var(--sb-text2); }
+.sbt-ic svg { width: 22px; height: 22px; }
+.sbt-body { flex: 1; min-width: 0; overflow-wrap: anywhere; transition: opacity 200ms ease, filter 200ms ease; }
+.sbt-body.sbt-swap { opacity: 0; filter: blur(2px); }
+.sbt-ti { font-weight: 500; }
+.sbt-de { color: var(--sb-text2); font-size: 13px; }
+.sbt-act {
+  flex: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--sb-on-ink); background: var(--sb-ink);
+  border: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer; touch-action: manipulation;
+  transition: transform 160ms cubic-bezier(.23, 1, .32, 1), opacity 200ms ease;
+}
+.sbt-act:active { transform: scale(.97); }
+.sbt[data-type="success"] { background: #001f0f; border-color: #003d1c; }
+.sbt[data-type="success"] .sbt-ti, .sbt[data-type="success"] .sbt-ic { color: var(--sb-good); }
+.sbt[data-type="error"] { background: var(--sb-bad-bg); border-color: var(--sb-bad-line); }
+.sbt[data-type="error"] .sbt-ti, .sbt[data-type="error"] .sbt-ic { color: var(--sb-bad); }
+.sbt-spin { animation: sbt-spin 800ms steps(8, end) infinite; }
+@keyframes sbt-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sbt, .sbt[data-removed] { transition-property: opacity; }
+  .sbt[data-mounted] { transform: translateY(var(--y)); }
+  .sbt-spin { animation-duration: 1.4s; }
+}
+
+/* Haken im Button (SBDone): Text blendet mit leichtem Weichzeichner aus, Haken-Icon ein; Breite bleibt gleich */
+.sb-okm { position: relative; }
+.sb-okm .sb-okt { display: inline-flex; align-items: center; gap: inherit; transition: opacity 200ms ease, filter 200ms ease; }
+.sb-okm .sb-oki { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: inherit;
+  opacity: 0; filter: blur(2px); transform: scale(.9);
+  transition: opacity 200ms ease, filter 200ms ease, transform 200ms cubic-bezier(.23, 1, .32, 1); }
+.sb-okm .sb-oki svg { width: 30px; height: 30px; }
+.sb-okm.is-ok .sb-okt { opacity: 0; filter: blur(2px); }
+.sb-okm.is-ok .sb-oki { opacity: 1; filter: none; transform: none; }
+.sb-oks { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .sb-okm .sb-okt, .sb-okm .sb-oki, .sb-okm.is-ok .sb-okt { filter: none; transform: none; }
+}

@@ -110,8 +110,8 @@ export class JavaEngine {
     });
   }
 
-  /** Uebersetzt die Quelle als Main.java und fuehrt sie aus. */
-  async run(source, { onOutput, onPhase, jars = [], main = 'Main', args = [] } = {}) {
+  /** Uebersetzt die Quelle als <name>.java und fuehrt die Klasse <main> aus. */
+  async run(source, { onOutput, onPhase, jars = [], name = 'Main', main = name, args = [] } = {}) {
     const generation = ++this.#generation;
     const stopped = () => generation !== this.#generation;
     // Nicht gelesene Eingaben duerfen nicht in den naechsten Lauf rutschen.
@@ -126,11 +126,11 @@ export class JavaEngine {
       if (stopped()) return { stopped: true };
       this.#output = onOutput;
       const dir = `/tmp/build${++this.#builds}`;
-      this.#worker.postMessage({ type: 'file', path: '/str/Main.java', data: encoder.encode(source) });
+      this.#worker.postMessage({ type: 'file', path: `/str/${name}.java`, data: encoder.encode(source) });
       onPhase?.('compile');
       const extra = jars.map((name) => this.lib(name));
       const classpath = extra.length ? ['-cp', extra.join(':')] : [];
-      const compiled = await this.#start('com.sun.tools.javac.Main', [], ['-d', dir, '-encoding', 'UTF-8', '-proc:none', ...classpath, '/str/Main.java']);
+      const compiled = await this.#start('com.sun.tools.javac.Main', [], ['-d', dir, '-encoding', 'UTF-8', '-proc:none', ...classpath, `/str/${name}.java`]);
       if (compiled.stopped || stopped()) return { stopped: true };
       if (compiled.code !== 0) return { compileError: true, code: compiled.code };
       onPhase?.('run');
@@ -167,6 +167,26 @@ export class JavaEngine {
       this.#requests.set(id, { resolve, reject });
       this.#worker.postMessage({ type: 'readFile', id, path: `/files/${name}` });
     });
+  }
+
+  /** Loescht eine gespeicherte Datei. Java startet danach neu, damit es den Stand kennt. */
+  async removeFile(name) {
+    this.stop();
+    const db = await new Promise((resolve, reject) => {
+      const r = indexedDB.open('java-web');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').delete(`/${name}`);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
   }
 
   /** Neustart, zum Pruefen der gespeicherten Dateien. */
