@@ -1221,6 +1221,8 @@ document.addEventListener('keydown', e => { if (!document.body.classList.contain
   if (mod && e.key === '.') { e.preventDefault(); stopRun(true); }
   if (mod && (e.key === 'j' || e.key === 'J')) { e.preventDefault(); setCon(!conOn(), true); }
   if (mod && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); fOpenBar(); }
+  // Kommentar per Zeichen statt Tastencode: auf deutschen Tastaturen liegt / auf Shift+7, CodeMirror erkennt dort kein Cmd-/
+  if (mod && !e.altKey && e.key === '/' && !e.defaultPrevented && cm.hasFocus()) { e.preventDefault(); toggleComment(cm); }
   if (mod && (e.key === 'g' || e.key === 'G') && fOpenNow()) { e.preventDefault(); fStep(e.shiftKey ? -1 : 1); }
 });
 // Kein Zoom im Editor: iOS-Zwei-Finger-Zoom (gesture*) und Pinch am Trackpad (wheel mit Strg) abfangen, solange der Editor offen ist
