@@ -1,4 +1,4 @@
-/* Ramz – ein Toast (nach Emils Sonner).
+/* Ada – ein Toast (nach Emils Sonner).
    SBToast("Text") oder SBToast({ title, desc, type: "info"|"success"|"error"|"loading", duration, action: { label, fn } })
    Rückgabe: { update(neu), dismiss() } – update ändert denselben Toast (wie toast.promise statt zwei Toasts). */
 (function () {

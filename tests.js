@@ -36,11 +36,11 @@ function expect(condition, result, message) {
   throw new Error(detail ? `${message}\n${detail}` : message);
 }
 
-const HELLO = 'void main() {\n    IO.println("Hallo Ramz");\n}\n';
+const HELLO = 'void main() {\n    IO.println("Hallo Ada");\n}\n';
 
 async function stillRuns(engine) {
   const r = await capture(engine, HELLO);
-  expect(r.code === 0 && r.out === 'Hallo Ramz\n', r, 'Nach dem Stopp startet Java nicht mehr.');
+  expect(r.code === 0 && r.out === 'Hallo Ada\n', r, 'Nach dem Stopp startet Java nicht mehr.');
 }
 
 // Startet ein endloses Programm, wartet auf die erste Ausgabe und stoppt es.
@@ -65,7 +65,7 @@ export const TESTS = [
     info: 'void main und IO.println',
     async run(engine) {
       const r = await capture(engine, HELLO);
-      expect(r.code === 0 && r.out === 'Hallo Ramz\n', r, 'Falsche oder fehlende Ausgabe.');
+      expect(r.code === 0 && r.out === 'Hallo Ada\n', r, 'Falsche oder fehlende Ausgabe.');
     },
   },
   {
