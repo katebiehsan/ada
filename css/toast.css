@@ -58,3 +58,6 @@ body.v-kartei .sbt-toaster { --sbt-bottom: 92px; }   /* über den Bewertungsknö
 @media (prefers-reduced-motion: reduce) {
   .sb-okm .sb-okt, .sb-okm .sb-oki, .sb-okm.is-ok .sb-okt { filter: none; transform: none; }
 }
+
+/* Im Editor über der Konsolenleiste und dem Eingabefeld, nicht darüber gelegt */
+body.v-ide.mode-e .sbt-toaster { --sbt-bottom: 76px; }

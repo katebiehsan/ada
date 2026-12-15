@@ -1,4 +1,4 @@
-// Laedt Java und die JARs im Hintergrund in den Speicher, damit Ramz ohne Netz laeuft.
+// Laedt Java und die JARs im Hintergrund in den Speicher, damit Ada ohne Netz laeuft.
 // Die Liste (Datei, Groesse) gehoert zu java-web 0.1.3; bei einem Update neu erzeugen und CACHE hochzaehlen.
 (() => {
   const CACHE = 'ramz-java-0.1.3'; // gleicher Name wie in sw.js
@@ -68,7 +68,7 @@
       const cache = await caches.open(CACHE);
       const have = new Set((await cache.keys()).map((r) => r.url));
       const missing = FILES.filter((f) => !have.has(new URL(f[0], location.href).href));
-      if (!missing.length) { say('Bereit. Ramz läuft ohne Netz.'); return; }
+      if (!missing.length) { say('Bereit. Ada läuft ohne Netz.'); return; }
       if (!navigator.onLine) { say('Noch nicht vollständig. Einmal mit Netz öffnen.'); return; }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       let done = TOTAL - missing.reduce((sum, f) => sum + f[1], 0);
@@ -80,7 +80,7 @@
         await cache.put(path, response);
         done += size;
       }
-      say('Bereit. Ramz läuft ohne Netz.');
+      say('Bereit. Ada läuft ohne Netz.');
       if (window.SBToast) SBToast({ title: 'Offline bereit', type: 'success' });
     } catch (error) {
       console.warn(error);

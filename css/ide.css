@@ -563,7 +563,7 @@ body.v-ide.mode-e .edt:active{ transform: scale(0.97); background: var(--hl); }
 body.v-ide.mode-e .edt[aria-expanded="true"]{ background: var(--sb-raised); }
 body.v-ide.mode-e .edt[aria-expanded="true"] svg{ transform: rotate(180deg); }
 body.v-ide.mode-e #rt-bar .btn{ min-height: 36px; }
-body.v-ide.mode-e #rt-bar .btn.run{ background: none; border: 0; color: var(--sb-hint); width: 44px; min-width: 44px; padding: 0; border-radius: 10px; transition: color 200ms var(--ease-out), transform 120ms var(--ease-out); }
+body.v-ide.mode-e #rt-bar .btn.run{ background: none; border: 0; color: var(--ink); width: 44px; min-width: 44px; padding: 0; border-radius: 10px; transition: color 200ms var(--ease-out), transform 120ms var(--ease-out); }
 body.v-ide.mode-e #rt-bar .btn.run.busy{ color: var(--ink); }
 body.v-ide.mode-e #rt-bar .btn.run svg{ width: 28px; height: 28px; }
 body.v-ide.mode-e #rt-bar .btn.run:active{ background: none; color: var(--ink); transition-duration: 0s, 120ms; transform: scale(0.97); }

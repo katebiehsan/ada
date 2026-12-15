@@ -1,4 +1,4 @@
-/* Ramz: Grundgeruest und Kopfzeile. Die Editor-Stile stehen in ide.css, die Farben in tokens.css. */
+/* Ada: Grundgeruest und Kopfzeile. Die Editor-Stile stehen in ide.css, die Farben in tokens.css. */
 @font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 :root { color-scheme: dark; --ide-bar: 48px; --ok-tint: #001f0f; }
 *, *::before, *::after { box-sizing: border-box; }

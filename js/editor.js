@@ -1,4 +1,4 @@
-// Ramz: Java-Editor. Oberflaeche aus Second Brain, darunter echtes Java 25 (engine.js).
+// Ada: Java-Editor. Oberflaeche aus Second Brain, darunter echtes Java 25 (engine.js).
 import { JavaEngine } from '../engine.js';
 
 const edAppend = (...els) => { els.forEach(e => e && e.setAttribute && e.setAttribute('data-ed', '')); document.body.append(...els); };
@@ -243,6 +243,15 @@ const cm = CodeMirror(edHost, {
     'Cmd-S': () => { saveNow(); }, 'Ctrl-S': () => { saveNow(); }
   }
 });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cm.refresh()); // Zeichenbreite neu messen, sobald die Code-Schrift da ist
+// Umgebrochene Zeilen (iPhone) bleiben eingerückt, wie in IntelliJ: hängender Einzug
+cm.on('renderLine', (inst, line, elt) => {
+  if (!inst.getOption('lineWrapping')) return;
+  const off = CodeMirror.countColumn(line.text, null, inst.getOption('tabSize')) * inst.defaultCharWidth();
+  elt.style.textIndent = '-' + off + 'px';
+  elt.style.paddingLeft = (4 + off) + 'px';
+});
+
 let loadingDoc = false;
 function loadIntoEditor(f, keepCursor) {
   if (!f) return;
@@ -445,7 +454,7 @@ function renderFiles() {
 function renderBar() {
   const f = cur();
   titleName.textContent = f ? f.name : 'Keine Datei';
-  document.title = f ? f.name + ' – Ramz' : 'Ramz';
+  document.title = f ? f.name + ' – Ada' : 'Ada';
 }
 function closeOverlay() { setMenu(false); }
 // Konsole immer unten: schmal als Statusleiste, aufgeklappt in der zuletzt gezogenen Höhe (⌘J).
