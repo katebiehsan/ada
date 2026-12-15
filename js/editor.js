@@ -36,7 +36,13 @@ const ICON = {
   gear: SFI('gearshape', { b: 2.4 }),
   share: SFI('square.and.arrow.up', { b: 2.4 }),
   import: SFI('square.and.arrow.down', { b: 2.4 }),
-  folder: SFI('folder', { b: 2.4 })
+  folder: SFI('folder', { b: 2.4 }),
+  undo: SFI('arrow.uturn.backward', { b: 2.4 }),
+  redo: SFI('arrow.uturn.forward', { b: 2.4 }),
+  find: SFI('magnifyingglass', { b: 2.4 }),
+  fmt: SFI('text.alignleft', { b: 2.4 }),
+  cmt: SFI('text.quote', { b: 2.4 }),
+  up: SFI('chevron.up', { b: 3 })
 };
 const ico = k => h('span', { html: ICON[k], style: 'display:contents' });
 
@@ -137,6 +143,10 @@ const fmenu = h('div', { class: 'fmenu', role: 'menu', 'aria-label': 'Dateien' }
   menuItem('pencil', 'Umbenennen …', () => fileSheet()),
   menuItem('trash', 'Löschen', () => { const f = cur(); if (f) deleteFile(f); }, 'danger'),
   h('div', { class: 'fm-sep' }),
+  menuItem('find', 'Suchen und Ersetzen …', () => fOpenBar(true)),
+  menuItem('cmt', 'Zeile kommentieren', () => toggleComment(cm)),
+  menuItem('fmt', 'Code formatieren', () => formatCode(cm)),
+  h('div', { class: 'fm-sep' }),
   menuItem('import', 'Importieren …', () => picker.click()),
   menuItem('share', 'Teilen …', () => shareFile()),
   menuItem('folder', 'Programmdateien …', () => dataSheet()),
@@ -200,7 +210,23 @@ function quoteOpens(line, ch) {
 }
 
 const edHost = h('div', { class: 'edhost' }, h('div', { class: 'loading-ed', id: 'ed-loading' }, 'Dateien werden geladen …'));
-const paneCode = h('section', { class: 'pane code', 'aria-label': 'Code' }, edHost);
+const MOD = IS_MAC ? '⌘' : 'Strg';
+// Suchen und Ersetzen (Leiste über dem Code)
+const fIn = (ph, label, enter) => h('input', { type: 'text', placeholder: ph, 'aria-label': label, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: enter });
+const fFind = fIn('Suchen', 'Suchen', 'search');
+const fRepl = fIn('Ersetzen durch', 'Ersetzen durch', 'done');
+const fCount = h('span', { class: 'f-count', 'aria-live': 'polite' });
+const fCase = h('button', { class: 'f-tg', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Groß- und Kleinschreibung beachten', title: 'Groß- und Kleinschreibung beachten' }, 'Aa');
+const fToggle = h('button', { class: 'iconbtn f-rt', type: 'button', 'aria-expanded': 'false', 'aria-label': 'Ersetzen ein- oder ausblenden', title: 'Ersetzen' }, ico('chev'));
+const fPrev = h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Vorheriger Treffer', title: 'Vorheriger Treffer (⇧' + MOD + ' G)', html: ICON.up });
+const fNext = h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Nächster Treffer', title: 'Nächster Treffer (' + MOD + ' G)' }, ico('chev'));
+const fClose = h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Suche schließen', title: 'Schließen (Esc)', html: ICON.close });
+const fOne = h('button', { class: 'f-txt', type: 'button' }, 'Ersetzen');
+const fAll = h('button', { class: 'f-txt', type: 'button' }, 'Alle');
+const fBar = h('div', { class: 'fbar', role: 'search', 'aria-label': 'Suchen und Ersetzen' },
+  h('div', { class: 'f-row' }, fToggle, h('div', { class: 'f-box' }, fFind, fCount), fCase, fPrev, fNext, fClose),
+  h('div', { class: 'f-row rep' }, h('span', { class: 'f-sp' }), h('div', { class: 'f-box' }, fRepl), fOne, fAll));
+const paneCode = h('section', { class: 'pane code', 'aria-label': 'Code' }, fBar, edHost);
 
 const statusEl = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
 const outEl = h('pre', { class: 'out' });
@@ -219,7 +245,9 @@ const main = h('main', { class: 'main' }, panes);
 app.append(main);
 edAppend(app, fmenu, picker);
 document.getElementById('title-slot').append(titleBtn);
-document.getElementById('act-slot').append(runBtn);
+const undoBtn = h('button', { class: 'iconbtn hist', type: 'button', 'aria-label': 'Rückgängig', title: 'Rückgängig (' + MOD + ' Z)', disabled: true, html: ICON.undo });
+const redoBtn = h('button', { class: 'iconbtn hist', type: 'button', 'aria-label': 'Wiederholen', title: 'Wiederholen (⇧' + MOD + ' Z)', disabled: true, html: ICON.redo });
+document.getElementById('act-slot').append(undoBtn, redoBtn, runBtn);
 // Gemeinsamer Toast (js/toast.js): toast('Text') oder toast({ title, desc, type, action })
 function toast(msg) { return SBToast(msg); }
 
@@ -240,7 +268,12 @@ const cm = CodeMirror(edHost, {
     Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
     'Shift-Tab': c => c.indentSelection('subtract'),
     'Cmd-Enter': () => run(), 'Ctrl-Enter': () => run(), 'Cmd-R': () => run(), 'Ctrl-R': () => run(),
-    'Cmd-S': () => { saveNow(); }, 'Ctrl-S': () => { saveNow(); }
+    'Cmd-S': () => { saveNow(); }, 'Ctrl-S': () => { saveNow(); },
+    'Cmd-/': c => toggleComment(c), 'Ctrl-/': c => toggleComment(c),
+    'Cmd-D': c => dupLine(c), 'Ctrl-D': c => dupLine(c),
+    'Alt-Up': c => moveLines(c, -1), 'Alt-Down': c => moveLines(c, 1),
+    'Cmd-Alt-L': c => formatCode(c), 'Ctrl-Alt-L': c => formatCode(c), 'Shift-Alt-F': c => formatCode(c),
+    Esc: c => { if (!fOpenNow()) return CodeMirror.Pass; fCloseBar(); }
   }
 });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cm.refresh()); // Zeichenbreite neu messen, sobald die Code-Schrift da ist
@@ -251,6 +284,174 @@ cm.on('renderLine', (inst, line, elt) => {
   elt.style.textIndent = '-' + off + 'px';
   elt.style.paddingLeft = (4 + off) + 'px';
 });
+
+// ---------- Bearbeiten: Verlauf, Kommentar, Zeilen, Formatieren ----------
+function updateHist() {
+  const n = cm.historySize();
+  undoBtn.disabled = !n.undo; redoBtn.disabled = !n.redo;
+}
+undoBtn.addEventListener('pointerdown', e => e.preventDefault()); // Fokus (und Tastatur) im Code lassen
+redoBtn.addEventListener('pointerdown', e => e.preventDefault());
+undoBtn.addEventListener('click', () => { cm.undo(); updateHist(); });
+redoBtn.addEventListener('click', () => { cm.redo(); updateHist(); });
+cm.on('cursorActivity', updateHist);
+
+function selLines(c) {
+  const set = new Set();
+  for (const s of c.listSelections()) {
+    const a = s.from(), b = s.to();
+    const end = (b.line > a.line && b.ch === 0) ? b.line - 1 : b.line; // Auswahl bis Zeilenanfang nimmt die letzte Zeile nicht mit
+    for (let l = a.line; l <= end; l++) set.add(l);
+  }
+  return [...set].sort((x, y) => x - y);
+}
+function toggleComment(c) {
+  const lines = selLines(c).filter(l => c.getLine(l).trim());
+  if (!lines.length) return;
+  const all = lines.every(l => /^\s*\/\//.test(c.getLine(l)));
+  c.operation(() => {
+    if (all) {
+      for (const l of lines) {
+        const t = c.getLine(l), i = t.search(/\S/);
+        const n = t.startsWith('// ', i) ? 3 : 2;
+        c.replaceRange('', { line: l, ch: i }, { line: l, ch: i + n });
+      }
+    } else {
+      const col = Math.min(...lines.map(l => c.getLine(l).search(/\S/)));
+      for (const l of lines) c.replaceRange('// ', { line: l, ch: col });
+    }
+  });
+}
+function dupLine(c) {
+  const s = c.listSelections()[0], a = s.from(), b = s.to();
+  c.operation(() => {
+    if (s.empty()) {
+      const t = c.getLine(a.line);
+      c.replaceRange('\n' + t, { line: a.line, ch: t.length });
+      c.setCursor({ line: a.line + 1, ch: a.ch });
+    } else {
+      const t = c.getRange(a, b);
+      c.replaceRange(t, b);
+      const e = c.posFromIndex(c.indexFromPos(b) + t.length);
+      c.setSelection(b, e);
+    }
+  });
+}
+function moveLines(c, dir) {
+  const s = c.listSelections()[0], lines = selLines(c);
+  const a = lines[0], b = lines[lines.length - 1];
+  if (dir < 0 ? a === 0 : b >= c.lastLine()) return;
+  const block = c.getRange({ line: a, ch: 0 }, { line: b, ch: c.getLine(b).length });
+  c.operation(() => {
+    if (dir < 0) c.replaceRange(block + '\n' + c.getLine(a - 1), { line: a - 1, ch: 0 }, { line: b, ch: c.getLine(b).length });
+    else c.replaceRange(c.getLine(b + 1) + '\n' + block, { line: a, ch: 0 }, { line: b + 1, ch: c.getLine(b + 1).length });
+    c.setSelection({ line: s.anchor.line + dir, ch: s.anchor.ch }, { line: s.head.line + dir, ch: s.head.ch });
+  });
+}
+// Einrückung richten (auswahl oder ganze Datei); leere Zeilen bleiben leer
+function formatCode(c) {
+  const sel = c.somethingSelected();
+  const from = sel ? c.getCursor('from').line : c.firstLine(), to = sel ? c.getCursor('to').line : c.lastLine();
+  c.operation(() => {
+    for (let l = from; l <= to; l++) {
+      if (!c.getLine(l).trim()) continue;
+      if (l > c.firstLine()) c.getStateAfter(l - 1, true); // Zustand genau berechnen, sonst gilt eine Leerzeile als oberste Ebene
+      c.indentLine(l, 'smart');
+    }
+  });
+}
+
+// ---------- Suchen und Ersetzen ----------
+let fList = [], fMarks = [], fCurMark = null, fTimer = null;
+const fOpenNow = () => fBar.classList.contains('open');
+const fCaseOn = () => fCase.getAttribute('aria-pressed') === 'true';
+const posCmp = (a, b) => a.line - b.line || a.ch - b.ch;
+function fClear() { fMarks.forEach(m => m.clear()); fMarks = []; if (fCurMark) { fCurMark.clear(); fCurMark = null; } }
+function fMark() {
+  fClear(); fList = [];
+  const q = fFind.value;
+  if (q) cm.operation(() => {
+    const c = cm.getSearchCursor(q, { line: 0, ch: 0 }, { caseFold: !fCaseOn() });
+    while (c.findNext() && fList.length < 20000) {
+      const r = { from: c.from(), to: c.to() };
+      fList.push(r);
+      if (fList.length <= 1500) fMarks.push(cm.markText(r.from, r.to, { className: 'cm-find' }));
+    }
+  });
+  fShowCount();
+}
+function fIndex() {
+  const s = cm.listSelections()[0];
+  return fList.findIndex(m => posCmp(m.from, s.from()) === 0 && posCmp(m.to, s.to()) === 0);
+}
+function fShowCount() {
+  const q = fFind.value, i = fIndex();
+  fCount.classList.toggle('none', !!q && !fList.length);
+  fCount.textContent = !q ? '' : !fList.length ? '0' : (i >= 0 ? (i + 1) + '/' : '') + fList.length + (fList.length >= 20000 ? '+' : '');
+}
+function fGo(i) {
+  const m = fList[i];
+  if (fCurMark) fCurMark.clear();
+  cm.setSelection(m.from, m.to);
+  fCurMark = cm.markText(m.from, m.to, { className: 'cm-find-cur' });
+  cm.scrollIntoView({ from: m.from, to: m.to }, 80);
+  fShowCount();
+}
+function fStep(dir, fromStart) {
+  if (!fFind.value) { fFind.focus(); return; }
+  fMark();
+  if (!fList.length) return;
+  const s = cm.listSelections()[0];
+  let i;
+  if (dir > 0) { const p = fromStart ? s.from() : s.to(); i = fList.findIndex(m => posCmp(m.from, p) >= 0); if (i < 0) i = 0; }
+  else { const p = s.from(); i = -1; fList.forEach((m, k) => { if (posCmp(m.from, p) < 0) i = k; }); if (i < 0) i = fList.length - 1; }
+  fGo(i);
+}
+function fChanged() { if (!fOpenNow()) return; if (fCurMark) { fCurMark.clear(); fCurMark = null; } clearTimeout(fTimer); fTimer = setTimeout(fMark, 150); }
+function fSetReplace(on) { fBar.classList.toggle('rep-open', on); fToggle.setAttribute('aria-expanded', on ? 'true' : 'false'); requestAnimationFrame(() => cm.refresh()); }
+function fOpenBar(withReplace) {
+  closeOverlay();
+  fBar.classList.add('open');
+  if (withReplace !== undefined) fSetReplace(!!withReplace);
+  const t = cm.getSelection();
+  if (t && !t.includes('\n') && t.length <= 200) fFind.value = t;
+  fFind.focus(); fFind.select();
+  fMark();
+  requestAnimationFrame(() => cm.refresh());
+}
+function fCloseBar() {
+  if (!fOpenNow()) return;
+  fBar.classList.remove('open'); fClear(); fList = []; fCount.textContent = '';
+  requestAnimationFrame(() => cm.refresh());
+  cm.focus();
+}
+function fReplaceOne() {
+  if (!fFind.value) return;
+  const t = cm.getSelection(), q = fFind.value;
+  if (t && (fCaseOn() ? t === q : t.toLowerCase() === q.toLowerCase())) { if (fCurMark) { fCurMark.clear(); fCurMark = null; } cm.replaceSelection(fRepl.value, 'end'); }
+  fStep(1);
+}
+function fReplaceAll() {
+  if (!fFind.value) return;
+  fMark();
+  const n = fList.length;
+  if (!n) return;
+  const list = fList.slice();
+  fClear();
+  cm.operation(() => { for (let i = n - 1; i >= 0; i--) cm.replaceRange(fRepl.value, list[i].from, list[i].to, '+replaceAll'); });
+  fMark();
+  toast({ title: n === 1 ? '1 Treffer ersetzt' : n + ' Treffer ersetzt', type: 'success', action: { label: 'Rückgängig', fn: () => { cm.undo(); fMark(); } } });
+}
+fFind.addEventListener('input', () => { fMark(); if (fList.length) { const s = cm.listSelections()[0]; const i = fList.findIndex(m => posCmp(m.from, s.from()) >= 0); fGo(i < 0 ? 0 : i); } });
+fFind.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fStep(e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') { e.preventDefault(); fCloseBar(); } });
+fRepl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fReplaceOne(); } else if (e.key === 'Escape') { e.preventDefault(); fCloseBar(); } });
+fCase.addEventListener('click', () => { fCase.setAttribute('aria-pressed', fCaseOn() ? 'false' : 'true'); fMark(); });
+fToggle.addEventListener('click', () => fSetReplace(!fBar.classList.contains('rep-open')));
+fPrev.addEventListener('click', () => fStep(-1));
+fNext.addEventListener('click', () => fStep(1));
+fClose.addEventListener('click', fCloseBar);
+fOne.addEventListener('click', fReplaceOne);
+fAll.addEventListener('click', fReplaceAll);
 
 let loadingDoc = false;
 function loadIntoEditor(f, keepCursor) {
@@ -263,6 +464,8 @@ function loadIntoEditor(f, keepCursor) {
   else cm.setCursor(c);
   loadingDoc = false;
   clearMarks();
+  updateHist();
+  if (fOpenNow()) fMark();
   requestAnimationFrame(() => cm.refresh());
 }
 const TYPO = s => s.replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"').replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'").replace(/\u2014/g, '--').replace(/\u2013/g, '-').replace(/\u00A0/g, ' ');
@@ -279,6 +482,7 @@ cm.on('change', () => {
   touch(f);
   if (marks.length) clearMarks();
 });
+cm.on('change', () => { updateHist(); fChanged(); });
 
 // Färbung: Methoden und Klassen zusätzlich zum Java-Modus
 const KNOWN_CLS = new Set(['IO', 'System', 'Math', 'String', 'Integer', 'Double', 'Long', 'Character', 'Boolean', 'Arrays', 'Scanner', 'Random', 'StringBuilder', 'Float', 'Short', 'Byte', 'Object']);
@@ -978,7 +1182,9 @@ function infoSheet() {
     phone() ? null : h('div', null, h('h4', null, 'Tastatur'), h('ul', null,
       h('li', null, M + ' + Enter führt aus, ' + M + ' + . stoppt.'),
       h('li', null, M + ' + J klappt die Konsole, ' + M + ' + K leert sie.'),
-      h('li', null, M + ' + S speichert, Tab rückt ein.'))),
+      h('li', null, M + ' + S speichert, Tab rückt ein.'),
+      h('li', null, M + ' + F sucht, ' + M + ' + / kommentiert, ' + M + ' + D dupliziert die Zeile, Alt + Pfeil verschiebt sie.'),
+      h('li', null, 'Code formatieren: im Dateimenü oder ' + M + ' + Alt + L.'))),
     h('div', null, h('h4', null, 'Java'), h('p', null, 'Echtes Java 25 (javac und JVM) auf diesem Gerät. Tests mit @Test laufen mit JUnit 4 oder 5. ', h('a', { href: './test.html' }, 'Selbsttest'))),
     h('div', null, h('h4', null, 'Offline'), offlineLine()),
     h('div', null, h('h4', null, 'Speicher'), h('p', null, 'Deine Dateien liegen nur auf diesem Gerät. Sichern und auf andere Geräte bringen geht über Teilen und Importieren.')),
@@ -1014,6 +1220,10 @@ document.addEventListener('keydown', e => { if (!document.body.classList.contain
   if (mod && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); clearConsole(); if (!S.run) setStatus('idle', ''); }
   if (mod && e.key === '.') { e.preventDefault(); stopRun(true); }
   if (mod && (e.key === 'j' || e.key === 'J')) { e.preventDefault(); setCon(!conOn(), true); }
+  if (mod && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); fOpenBar(); }
+  // Kommentar per Zeichen statt Tastencode: auf deutschen Tastaturen liegt / auf Shift+7, CodeMirror erkennt dort kein Cmd-/
+  if (mod && !e.altKey && e.key === '/' && !e.defaultPrevented && cm.hasFocus()) { e.preventDefault(); toggleComment(cm); }
+  if (mod && (e.key === 'g' || e.key === 'G') && fOpenNow()) { e.preventDefault(); fStep(e.shiftKey ? -1 : 1); }
 });
 // Kein Zoom im Editor: iOS-Zwei-Finger-Zoom (gesture*) und Pinch am Trackpad (wheel mit Strg) abfangen, solange der Editor offen ist
 const noZoom = e => { if (document.body.classList.contains('mode-e')) e.preventDefault(); };
