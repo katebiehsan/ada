@@ -12,7 +12,7 @@ const SHELL = [
   'fonts/jetbrains-mono-latin-400-normal.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'vendor/codemirror/codemirror.js', 'vendor/codemirror/clike.js', 'vendor/codemirror/matchbrackets.js',
-  'vendor/codemirror/closebrackets.js', 'vendor/codemirror/active-line.js', 'vendor/codemirror/show-hint.js',
+  'vendor/codemirror/closebrackets.js', 'vendor/codemirror/active-line.js', 'vendor/codemirror/searchcursor.js', 'vendor/codemirror/show-hint.js',
   'test.html', 'test.js', 'tests.js', 'style.css',
 ];
 
