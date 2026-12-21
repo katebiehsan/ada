@@ -6,18 +6,18 @@
 
 :root {
   color-scheme: dark;
-  --page: #000000;
-  --surface: #1c1c1e;
-  --raised: #2c2c2e;
-  --line: #38383a;
-  --line-soft: rgba(84, 84, 88, .6);
-  --ink: #ffffff;
-  --text-2: rgba(235, 235, 245, .6);
-  --hint: rgba(235, 235, 245, .3);
+  --page: #191919;
+  --surface: #222222;
+  --raised: #2a2a2a;
+  --line: rgba(255, 255, 255, .14);
+  --line-soft: rgba(255, 255, 255, .09);
+  --ink: #f3f3f5;
+  --text-2: #9b9ba4;
+  --hint: #666670;
   --code: #1e1f22;
   --code-ink: #bcbec4;
-  --ok: #59f3a6;
-  --bad: #ff9ea1;
+  --ok: #a4d8c0;
+  --bad: #e89a9a;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -57,7 +57,7 @@ button {
   -webkit-tap-highlight-color: transparent;
   transition: transform 160ms var(--ease-out), opacity 160ms ease;
 }
-button.primary { background: var(--ink); border-color: var(--ink); color: #000; }
+button.primary { background: var(--ink); border-color: var(--ink); color: #141416; }
 button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .4; cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

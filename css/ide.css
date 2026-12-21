@@ -263,18 +263,18 @@ body.v-ide.mode-e .cm-tab-wrap-hack:after{ content: ''; }
 body.v-ide.mode-e span.CodeMirror-selectedtext{ background: none; }
 html body.v-ide.mode-e{
   color-scheme: dark;
-  --chrome: #000000;   
-  --card: #000000;     
-  --well: #2c2c2e;     
-  --page: #000000;
+  --chrome: var(--sb-bg);   
+  --card: var(--sb-surface);     
+  --well: var(--sb-raised);     
+  --page: var(--sb-bg);
   --surface: var(--sb-surface);
   --ink: var(--sb-ink);
   --text2: var(--sb-text2);
   --muted: var(--sb-hint);
   --line: var(--sb-line);
-  --line-soft: #2c2c2e;
-  --guide: #21262d;
-  --hl: rgba(238, 238, 238, 0.05);
+  --line-soft: var(--sb-line-soft);
+  --guide: rgba(255, 255, 255, 0.07);
+  --hl: rgba(255, 255, 255, 0.05);
   --hl-strong: rgba(238, 238, 238, 0.10);
   --ok: var(--sb-good);
   --bad: var(--sb-bad);
@@ -283,7 +283,7 @@ html body.v-ide.mode-e{
   --scrim: var(--sb-scrim);
   
   /* Syntaxfarben: GitHub Dark, Hintergrund reines Schwarz (Wunsch 14.12.2026) */
-  --code-fg: #f0f6fc;
+  --code-fg: #e6e6ea;
   --code-ln: #6e7681;
   --code-row: #161616;
   --code-caret: #ffffff;
@@ -624,8 +624,8 @@ body.v-ide.mode-e #rt-bar .rt-ed-act{ gap: 0; }
 html body.v-ide.mode-e{ --code-row: rgba(255, 255, 255, 0.05); --r-pane: 20px; }
 body.v-ide.mode-e .panes{ padding: 0 12px 12px; gap: 12px; row-gap: 12px; }
 body.v-ide.mode-e .pane{ border-radius: var(--r-pane); }
-body.v-ide.mode-e .pane.code{ border-color: var(--surface); }
-body.v-ide.mode-e .pane.console{ background: var(--surface); border-color: transparent; }
+body.v-ide.mode-e .pane.code{ border-color: transparent; }
+body.v-ide.mode-e .pane.console{ background: var(--page); border-color: var(--line-soft); }
 body.v-ide.mode-e .chead{ border-bottom-color: transparent; }
 body.v-ide.mode-e .chead b{ font-size: 15px; font-weight: 600; color: var(--ink); }
 body.v-ide.mode-e .chead{ padding-top: 8px; }
@@ -638,11 +638,11 @@ body.v-ide.mode-e .edt b .ext{ color: var(--text2); font-weight: 400; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist{ color: var(--text2); }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.35; }
 /* Ausführen und Stopp: die Hauptaktion als weißer Kreis */
-body.v-ide.mode-e #rt-bar .btn.run{ background: var(--ink); color: var(--on-ink); width: 36px; min-width: 36px; height: 36px; min-height: 36px; border-radius: 50%; margin: 4px 4px 4px 8px; }
+body.v-ide.mode-e #rt-bar .btn.run{ background: var(--sb-chalk); color: var(--on-ink); width: 36px; min-width: 36px; height: 36px; min-height: 36px; border-radius: 50%; margin: 4px 4px 4px 8px; }
 body.v-ide.mode-e #rt-bar .btn.run.busy{ color: var(--on-ink); }
-body.v-ide.mode-e #rt-bar .btn.run:active{ background: var(--ink); color: var(--on-ink); }
+body.v-ide.mode-e #rt-bar .btn.run:active{ background: var(--sb-chalk); color: var(--on-ink); }
 body.v-ide.mode-e #rt-bar .btn.run svg{ width: 20px; height: 20px; }
-@media (hover: hover) and (pointer: fine){body.v-ide.mode-e #rt-bar .btn.run:hover{ background: var(--ink); opacity: 0.9; }
+@media (hover: hover) and (pointer: fine){body.v-ide.mode-e #rt-bar .btn.run:hover{ background: var(--sb-chalk); opacity: 0.9; }
 }
 body.v-ide.mode-e .info .row{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 /* Das Band: läuft das Programm, gleitet ein heller Strich über die Kante des Codes; am Ende wird er grün oder rot und verblasst */
