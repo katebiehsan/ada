@@ -617,3 +617,43 @@ body.v-ide.mode-e #rt-bar .iconbtn.hist{ width: 40px; height: 44px; color: var(-
 body.v-ide.mode-e #rt-bar .iconbtn.hist svg{ width: 24px; height: 24px; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.3; pointer-events: none; }
 body.v-ide.mode-e #rt-bar .rt-ed-act{ gap: 0; }
+
+/* ---------- Design-Update 21.12.2026 (Anthropic-Design-Skill) ----------
+   Code ist die Hauptfläche: schwarz mit feiner Kante. Die Konsole ist eine ruhige Fläche ohne Kante.
+   Gestaltet wird an einer Stelle kräftig: das Band über dem Code (Zeichen aus dem Ada-Icon) zeigt den Lauf. */
+html body.v-ide.mode-e{ --code-row: rgba(255, 255, 255, 0.05); --r-pane: 20px; }
+body.v-ide.mode-e .panes{ padding: 0 12px 12px; gap: 12px; row-gap: 12px; }
+body.v-ide.mode-e .pane{ border-radius: var(--r-pane); }
+body.v-ide.mode-e .pane.code{ border-color: var(--surface); }
+body.v-ide.mode-e .pane.console{ background: var(--surface); border-color: transparent; }
+body.v-ide.mode-e .chead{ border-bottom-color: transparent; }
+body.v-ide.mode-e .chead b{ font-size: 15px; font-weight: 600; color: var(--ink); }
+body.v-ide.mode-e .chead{ padding-top: 8px; }
+body.v-ide.mode-e .panes.con-off, body.v-ide.mode-e #ed-app .panes.con-off{ grid-template-rows: minmax(0, 1fr) 44px; }
+body.v-ide.mode-e .cgrip{ top: 6px; width: 36px; height: 4px; margin-left: -18px; background: var(--sb-faint); }
+body.v-ide.mode-e .cin{ border-top: 0; background: transparent; }
+body.v-ide.mode-e .cin input{ background: var(--well); border-color: transparent; }
+body.v-ide.mode-e .CodeMirror-activeline-gutter .CodeMirror-linenumber{ color: var(--ink); }
+body.v-ide.mode-e .edt b .ext{ color: var(--text2); font-weight: 400; }
+body.v-ide.mode-e #rt-bar .iconbtn.hist{ color: var(--text2); }
+body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.35; }
+/* Ausführen und Stopp: die Hauptaktion als weißer Kreis */
+body.v-ide.mode-e #rt-bar .btn.run{ background: var(--ink); color: var(--on-ink); width: 36px; min-width: 36px; height: 36px; min-height: 36px; border-radius: 50%; margin: 4px 4px 4px 8px; }
+body.v-ide.mode-e #rt-bar .btn.run.busy{ color: var(--on-ink); }
+body.v-ide.mode-e #rt-bar .btn.run:active{ background: var(--ink); color: var(--on-ink); }
+body.v-ide.mode-e #rt-bar .btn.run svg{ width: 20px; height: 20px; }
+@media (hover: hover) and (pointer: fine){body.v-ide.mode-e #rt-bar .btn.run:hover{ background: var(--ink); opacity: 0.9; }
+}
+body.v-ide.mode-e .info .row{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+/* Das Band: läuft das Programm, gleitet ein heller Strich über die Kante des Codes; am Ende wird er grün oder rot und verblasst */
+body.v-ide.mode-e .pane.code::before{ content: ""; position: absolute; z-index: 4; top: 0; left: 0; height: 2px; width: 100%; opacity: 0; pointer-events: none; transform-origin: left center; }
+body.v-ide.mode-e[data-run="busy"] .pane.code::before{ width: 32%; opacity: 1; background: linear-gradient(90deg, transparent, var(--ink) 35%, var(--ink) 65%, transparent); animation: e-ribbon 1300ms cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+body.v-ide.mode-e[data-run="ok"] .pane.code::before{ background: var(--ok); animation: e-ribbon-end 1600ms var(--ease-out) forwards; }
+body.v-ide.mode-e[data-run="bad"] .pane.code::before{ background: var(--bad); animation: e-ribbon-end 3000ms var(--ease-out) forwards; }
+@keyframes e-ribbon{ from { transform: translateX(-100%); } to { transform: translateX(312%); } }
+@keyframes e-ribbon-end{ 0% { opacity: 1; transform: scaleX(0); } 15% { opacity: 1; transform: scaleX(1); } 65% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce){
+  body.v-ide.mode-e[data-run="busy"] .pane.code::before{ width: 100%; opacity: 0.5; background: var(--ink); animation: none; }
+  body.v-ide.mode-e[data-run="ok"] .pane.code::before, body.v-ide.mode-e[data-run="bad"] .pane.code::before{ animation: e-ribbon-fade 1600ms linear forwards; }
+}
+@keyframes e-ribbon-fade{ 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
