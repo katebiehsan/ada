@@ -11,6 +11,7 @@ Online: GitHub Pages dieses Repos (Branch `main`, Ordner `/`). In Safari über �
 - Compiler-Fehler und Exceptions direkt an der Zeile
 - JUnit 4 und 5: eine Datei mit `@Test` ohne `main` läuft als Test
 - Programmdateien, die das Programm liest oder schreibt
+- Alles sichern: eine JSON-Datei mit allen Dateien (Einstellungen → Speicher), Laden legt sie dazu und überschreibt nichts
 
 ## Aufbau
 

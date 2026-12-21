@@ -170,12 +170,13 @@ document.addEventListener('pointerdown', e => { if (menuOpen() && !fmenu.contain
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { e.preventDefault(); setMenu(false); titleBtn.focus(); } });
 
 // ---------- Import und Teilen ----------
-const picker = h('input', { type: 'file', accept: '.java,.txt,text/plain', multiple: true, hidden: true });
+const picker = h('input', { type: 'file', accept: '.java,.txt,.json,text/plain,application/json', multiple: true, hidden: true });
 picker.addEventListener('change', async () => {
   const picked = [...picker.files];
   picker.value = '';
   let last = null;
   for (const file of picked) {
+    if (/\.json$/i.test(file.name)) { const n = await restoreBackup(file); if (n) last = cur() || last; continue; }
     const raw = file.name.replace(/\.(java|txt)$/i, '').replace(/[^A-Za-z0-9_$]/g, '_').replace(/^(?=\d)/, '_') || 'Import';
     let base = raw, i = 2;
     while (nameError(base) && i < 1000) base = raw + i++;
@@ -183,17 +184,42 @@ picker.addEventListener('change', async () => {
   }
   if (last) { openFile(last.id); toast(picked.length === 1 ? 'Importiert' : picked.length + ' Dateien importiert'); }
 });
-async function shareFile() {
-  const f = cur();
-  if (!f) return;
-  const file = new File([f.code], f.name, { type: 'text/plain' });
+// Alles sichern: eine JSON-Datei mit allen Dateien und Einstellungen; Laden legt die Dateien dazu, nichts wird überschrieben
+async function sendFile(file) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
-  const a = h('a', { href: URL.createObjectURL(file), download: f.name });
+  const a = h('a', { href: URL.createObjectURL(file), download: file.name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function backupAll() {
+  flushWrite();
+  const files = visible().map(f => ({ name: f.name, code: f.code, t: f.t }));
+  if (!files.length) { toast('Noch nichts zu sichern'); return; }
+  const day = new Date().toISOString().slice(0, 10);
+  await sendFile(new File([JSON.stringify({ app: 'ada', v: 1, saved: day, pref: S.pref, files }, null, 1)], 'Ada-Sicherung-' + day + '.json', { type: 'application/json' }));
+}
+async function restoreBackup(file) {
+  let d = null;
+  try { d = JSON.parse(await file.text()); } catch (e) { /* unten */ }
+  if (!d || d.app !== 'ada' || !Array.isArray(d.files)) { toast({ title: 'Keine Ada-Sicherung', desc: file.name, type: 'error' }); return 0; }
+  let n = 0;
+  for (const x of d.files) {
+    if (!x || typeof x.name !== 'string' || typeof x.code !== 'string') continue;
+    const raw = x.name.replace(/\.java$/i, '').replace(/[^A-Za-z0-9_$]/g, '_').replace(/^(?=\d)/, '_') || 'Import';
+    let base = raw, i = 2;
+    while (nameError(base) && i < 1000) base = raw + i++;
+    createFile(base + '.java', x.code); n++;
+  }
+  toast(n === 1 ? '1 Datei geladen' : n + ' Dateien geladen');
+  return n;
+}
+async function shareFile() {
+  const f = cur();
+  if (!f) return;
+  await sendFile(new File([f.code], f.name, { type: 'text/plain' }));
 }
 
 // Ein Knopf für Ausführen und Stopp: läuft das Programm (oder wartet auf Eingabe), ist er der Stopp (setStatus tauscht Symbol und Beschriftung)
@@ -657,7 +683,7 @@ function renderFiles() {
 }
 function renderBar() {
   const f = cur();
-  titleName.textContent = f ? f.name : 'Keine Datei';
+  titleName.replaceChildren(...(f ? [f.name.replace(/\.java$/, ''), h('span', { class: 'ext' }, '.java')] : ['Keine Datei']));
   document.title = f ? f.name + ' – Ada' : 'Ada';
 }
 function closeOverlay() { setMenu(false); }
@@ -749,8 +775,16 @@ function appendOut(segs) {
   }
   if (stick) scrollEnd();
 }
+// Das Band über dem Code zeigt den Lauf: läuft, fertig, Fehler
+function ribbon(kind) {
+  const st = kind === 'running' || kind === 'input' ? 'busy' : kind === 'done' ? 'ok' : kind === 'error' ? 'bad' : '';
+  const b = document.body;
+  if ((b.dataset.run || '') === st) return;
+  if (st) { delete b.dataset.run; void b.offsetWidth; b.dataset.run = st; } else delete b.dataset.run;
+}
 function setStatus(kind, text) {
   statusEl.dataset.s = kind;
+  ribbon(kind);
   const lead = kind === 'running' ? h('span', { class: 'spin', 'aria-hidden': 'true' })
     : kind === 'done' ? h('span', { style: 'display:contents', html: SFI('checkmark', { cls: 'check', b: 3 }) }) : null;
   statusEl.replaceChildren(...[lead, h('span', null, text)].filter(Boolean));
@@ -1187,7 +1221,8 @@ function infoSheet() {
       h('li', null, 'Code formatieren: im Dateimenü oder ' + M + ' + Alt + L.'))),
     h('div', null, h('h4', null, 'Java'), h('p', null, 'Echtes Java 25 (javac und JVM) auf diesem Gerät. Tests mit @Test laufen mit JUnit 4 oder 5. ', h('a', { href: './test.html' }, 'Selbsttest'))),
     h('div', null, h('h4', null, 'Offline'), offlineLine()),
-    h('div', null, h('h4', null, 'Speicher'), h('p', null, 'Deine Dateien liegen nur auf diesem Gerät. Sichern und auf andere Geräte bringen geht über Teilen und Importieren.')),
+    h('div', null, h('h4', null, 'Speicher'), h('p', null, 'Deine Dateien liegen nur auf diesem Gerät. Mit „Alles sichern“ bekommst du eine Datei, die du in iCloud ablegen und später oder auf einem anderen Gerät wieder laden kannst.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { backupAll(); } }, 'Alles sichern'), h('button', { class: 'btn', type: 'button', onclick: () => { closeOverlay(); picker.click(); } }, 'Sicherung laden'))),
     h('div', null, h('p', { class: 'muted' }, 'java-web (AGPL-3.0) · CodeMirror (MIT) · JetBrains Mono (OFL) · JUnit (EPL) · Hamcrest (BSD)'))));
 }
 function offlineLine() {
