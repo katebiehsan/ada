@@ -1,6 +1,6 @@
 {
-  "name": "Ada",
-  "short_name": "Ada",
+  "name": "Editor",
+  "short_name": "Editor",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

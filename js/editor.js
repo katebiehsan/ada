@@ -684,7 +684,7 @@ function renderFiles() {
 function renderBar() {
   const f = cur();
   titleName.replaceChildren(...(f ? [f.name.replace(/\.java$/, ''), h('span', { class: 'ext' }, '.java')] : ['Keine Datei']));
-  document.title = f ? f.name + ' – Ada' : 'Ada';
+  document.title = f ? f.name + ' – Editor' : 'Editor';
 }
 function closeOverlay() { setMenu(false); }
 // Konsole immer unten: schmal als Statusleiste, aufgeklappt in der zuletzt gezogenen Höhe (⌘J).
