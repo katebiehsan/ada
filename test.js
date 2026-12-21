@@ -91,7 +91,7 @@ testButton.addEventListener('click', async () => {
     const summary = `${passed} von ${TESTS.length} bestanden`;
     $('summary').textContent = `${summary}. Datei vom letzten Besuch noch da: ${visit}.`;
     report = [
-      `Ada Testseite: ${summary}`,
+      `Editor Testseite: ${summary}`,
       ...lines,
       `Datei vom letzten Besuch: ${visit}`,
       `Breite: ${innerWidth} px, Home-Bildschirm: ${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'ja' : 'nein'}`,

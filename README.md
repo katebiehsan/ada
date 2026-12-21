@@ -1,4 +1,4 @@
-# Ramz (رمز)
+# Editor
 
 Java-Editor fürs iPad mit echtem Java 25 im Browser. Auf dem iPhone zum Lesen, Ausführen und für kleine Änderungen.
 
@@ -22,7 +22,7 @@ Online: GitHub Pages dieses Repos (Branch `main`, Ordner `/`). In Safari über �
 | `js/icons.js`, `js/toast.js` | Symbole und Hinweise |
 | `css/` | Farben (`tokens.css`), Editor (`ide.css`), Grundgerüst (`app.css`), Toast |
 | `engine.js` | startet Java, übersetzt, führt aus, stoppt, Dateien |
-| `test.html`, `test.js`, `tests.js`, `style.css` | Selbsttest (/ramz/test.html) |
+| `test.html`, `test.js`, `tests.js`, `style.css` | Selbsttest (/editor/test.html) |
 | `lib/` | JUnit und Hamcrest |
 | `vendor/java-web/` | Java im Browser, unverändert aus npm `@project516/java-web` 0.1.3 |
 | `vendor/codemirror/` | CodeMirror 5.65.16 |
@@ -49,6 +49,6 @@ Kein Build-Schritt: Datei ändern, committen, fertig.
 ## Vergleich mit CheerpJ
 
 `vergleich/` laesst java-web und CheerpJ 5 dieselben Pruefungen ausfuehren
-(Seite: /ramz/vergleich/). CheerpJ wird dabei vom Server von Leaning
+(Seite: /editor/vergleich/). CheerpJ wird dabei vom Server von Leaning
 Technologies geladen. `vergleich/lib/junit.jar`: siehe HINWEIS.txt.
 
