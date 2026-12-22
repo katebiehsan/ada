@@ -36,7 +36,8 @@ Kein Build-Schritt: Datei ändern, committen, fertig.
 - Code-Dateien liegen im `localStorage` (`ramz.files.v1`), Dateien der Programme in IndexedDB `java-web`. Beides nur auf dem jeweiligen Gerät, kein Abgleich.
 - Nach einem Stopp oder einer Eingabe startet Java im Hintergrund neu und übersetzt einmal leer, damit der nächste Lauf schneller ist.
 - Der Server muss Teilabrufe (Range) für die `.jar`-Dateien beantworten.
-- Noch nicht offline nutzbar.
+- Offline nutzbar, sobald Java einmal vollständig geladen wurde (Stand unter Einstellungen → Offline).
+- Bei jeder Änderung an App-Dateien `APP` in `sw.js` hochzählen.
 
 ## Lizenzen
 

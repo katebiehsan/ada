@@ -1,6 +1,8 @@
 {
   "name": "Editor",
   "short_name": "Editor",
+  "id": "./",
+  "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

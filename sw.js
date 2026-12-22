@@ -1,8 +1,8 @@
 // Offline-Betrieb.
-// App-Dateien: mit Netz immer die neue Fassung, ohne Netz (oder wenn es zu lange dauert) die gespeicherte.
+// App-Dateien: sofort aus dem Speicher (schneller Start), die neue Fassung wird nebenher geladen.
 // Java und JARs (gross, aendern sich nicht): einmal laden (js/offline.js), dann aus dem Speicher,
 // auch als Teilstuecke (Range), denn java-web liest die JARs stueckweise.
-const APP = 'ramz-app-7';
+const APP = 'ramz-app-8';
 const JAVA = 'ramz-java-0.1.3'; // gleicher Name wie in js/offline.js
 
 const SHELL = [
@@ -38,20 +38,12 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function app(request, event) {
-  const cache = await caches.open(APP);
-  const stored = () => cache.match(request, { ignoreSearch: true });
   if (request.method === 'HEAD') return fetch(request);
+  const cache = await caches.open(APP);
   const fresh = fetch(request, { cache: 'no-cache' });
-  // Gleich anmelden: auch wenn die gespeicherte Fassung schneller war, wird die neue noch gespeichert.
+  // Neue Fassung im Hintergrund speichern; sie gilt beim nächsten Start.
   event.waitUntil(fresh.then((response) => (response.status === 200 ? cache.put(request, response.clone()) : null)).catch(() => {}));
-  const slow = new Promise((resolve) => setTimeout(resolve, 3000)).then(stored);
-  try {
-    return (await Promise.race([fresh, slow])) || (await fresh);
-  } catch (error) {
-    const hit = await stored();
-    if (hit) return hit;
-    throw error;
-  }
+  return (await cache.match(request, { ignoreSearch: true })) || fresh;
 }
 
 // Gespeicherte Dateien einmal als Blob oeffnen, Teilstuecke werden daraus geschnitten.

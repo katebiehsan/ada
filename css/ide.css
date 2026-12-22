@@ -1,15 +1,5 @@
 /* Editor-Stile aus Second Brain (nur die Regeln des Editors). */
 body.v-ide.mode-e #ed-app { height: calc(var(--app-h, 100%) - var(--ide-bar) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important; }
-@-moz-keyframes blink{
-  0% {}
-  50% { background-color: transparent; }
-  100% {}
-}
-@-webkit-keyframes blink{
-  0% {}
-  50% { background-color: transparent; }
-  100% {}
-}
 @keyframes u-spin{ to { transform: rotate(360deg); } }
 @keyframes u-slide{ from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes u-fadein{ from { opacity: 0; } to { opacity: 1; } }
@@ -50,16 +40,6 @@ body.v-ide.mode-e .cm-fat-cursor div.CodeMirror-cursors{
 body.v-ide.mode-e .cm-fat-cursor .CodeMirror-line::selection, body.v-ide.mode-e .cm-fat-cursor .CodeMirror-line > span::selection, body.v-ide.mode-e .cm-fat-cursor .CodeMirror-line > span > span::selection{ background: transparent; }
 body.v-ide.mode-e .cm-fat-cursor .CodeMirror-line::-moz-selection, body.v-ide.mode-e .cm-fat-cursor .CodeMirror-line > span::-moz-selection, body.v-ide.mode-e .cm-fat-cursor .CodeMirror-line > span > span::-moz-selection{ background: transparent; }
 body.v-ide.mode-e .cm-fat-cursor{ caret-color: transparent; }
-@-moz-keyframes blink{
-  0% {}
-  50% { background-color: transparent; }
-  100% {}
-}
-@-webkit-keyframes blink{
-  0% {}
-  50% { background-color: transparent; }
-  100% {}
-}
 @keyframes e-blink{
   0% {}
   50% { background-color: transparent; }
@@ -364,27 +344,18 @@ body.v-ide.mode-e .btn{
 }
 body.v-ide.mode-e .btn:active{ transform: scale(0.97); }
 body.v-ide.mode-e .btn.primary{ background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-body.v-ide.mode-e .btn.ghost{ background: transparent; border-color: transparent; color: var(--text2); }
+
 body.v-ide.mode-e .btn.danger{ color: var(--bad); }
 body.v-ide.mode-e .btn[disabled]{ opacity: 0.45; pointer-events: none; }
 body.v-ide.mode-e .btn svg{ width: 20px; height: 20px; }
-body.v-ide.mode-e .btn.run{ min-width: 44px; padding: 0 16px 0 12px; }
 @media (hover: hover) and (pointer: fine){body.v-ide.mode-e .btn:hover{ background: var(--hl-strong); }
 body.v-ide.mode-e .btn.primary:hover{ background: var(--ink); opacity: 0.88; }
-body.v-ide.mode-e .btn.ghost:hover{ background: var(--hl); }
+
 body.v-ide.mode-e .iconbtn:hover, body.v-ide.mode-e .frow:hover{ background: var(--hl); }
 body.v-ide.mode-e .frow[aria-current="true"]:hover{ background: var(--card); }
 
 }
-body.v-ide.mode-e .seg-wrap{ display: none; flex: none; padding: 0 12px 10px; background: var(--chrome); }
-body.v-ide.mode-e .seg{ position: relative; display: grid; grid-template-columns: 1fr 1fr; background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
-body.v-ide.mode-e .seg button{ position: relative; z-index: 1; border: 0; background: transparent; min-height: 34px; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--text2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: color 160ms ease; }
-body.v-ide.mode-e .seg button[aria-selected="true"]{ color: var(--ink); }
-body.v-ide.mode-e .seg .pill{ position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--sb-raised); border: 0; transition: transform 220ms var(--ease-out); }
-body.v-ide.mode-e .seg[data-v="console"] .pill{ transform: translateX(100%); }
-body.v-ide.mode-e .dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--bad); display: none; }
-body.v-ide.mode-e .dot.on{ display: inline-block; }
-body.v-ide.mode-e .dot.run{ background: var(--ink); animation: e-pulse 900ms ease-in-out infinite alternate; }
+
 @keyframes e-pulse{ from { opacity: 1; } to { opacity: 0.25; } }
 body.v-ide.mode-e .panes{ flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); gap: 8px; padding: 0 8px 8px; }
 body.v-ide.mode-e .pane{ min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--card); border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; }
@@ -520,9 +491,8 @@ body.v-ide.mode-e .chips{ grid-template-columns: 1fr; }
 @media (min-width: 700px) and (max-width: 899px){body.v-ide.mode-e .panes{ grid-template-columns: minmax(0, 1fr) minmax(260px, 42%); }
 
 }
-@media (prefers-reduced-motion: reduce){body.v-ide.mode-e .sheet, body.v-ide.mode-e .seg .pill, body.v-ide.mode-e .scrim, body.v-ide.mode-e .fmenu{ transition-duration: 0ms !important; }
+@media (prefers-reduced-motion: reduce){body.v-ide.mode-e .sheet, body.v-ide.mode-e .scrim, body.v-ide.mode-e .fmenu{ transition-duration: 0ms !important; }
 body.v-ide.mode-e .sheet{ transition: opacity 160ms ease !important; }
-body.v-ide.mode-e .dot.run{ animation: none; }
 
 }
 body.v-ide.mode-e .CodeMirror-hints{
@@ -552,9 +522,7 @@ body.v-ide.mode-e .panes.con-drag, body.v-ide.mode-e .panes.con-drag *{ -webkit-
 @media (prefers-reduced-motion: reduce){body.v-ide.mode-e .panes{ transition-duration: 0ms !important; }
 }
 body.v-ide.mode-e { --ide-bar: 48px; }
-body.v-ide.mode-e #rt-bar .is-ed .rt-name{ display: none; }
-body.v-ide.mode-e #rt-bar .rt-ed-title{ flex: 1; min-width: 0; display: flex; }
-body.v-ide.mode-e #rt-bar .rt-ed-act{ flex: none; display: flex; gap: 6px; margin-left: 4px; }
+
 body.v-ide.mode-e .edt{ min-width: 0; height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; background: transparent; color: var(--ink); border-radius: 10px; font: inherit; font-size: 15px; transition: transform 120ms var(--ease-out), background-color 150ms ease; -webkit-tap-highlight-color: transparent; }
 body.v-ide.mode-e .edt .m{ color: var(--text2); flex: none; }
 body.v-ide.mode-e .edt b{ font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -563,12 +531,6 @@ body.v-ide.mode-e .edt:active{ transform: scale(0.97); background: var(--hl); }
 body.v-ide.mode-e .edt[aria-expanded="true"]{ background: var(--sb-raised); }
 body.v-ide.mode-e .edt[aria-expanded="true"] svg{ transform: rotate(180deg); }
 body.v-ide.mode-e #rt-bar .btn{ min-height: 36px; }
-body.v-ide.mode-e #rt-bar .btn.run{ background: none; border: 0; color: var(--ink); width: 44px; min-width: 44px; padding: 0; border-radius: 10px; transition: color 200ms var(--ease-out), transform 120ms var(--ease-out); }
-body.v-ide.mode-e #rt-bar .btn.run.busy{ color: var(--ink); }
-body.v-ide.mode-e #rt-bar .btn.run svg{ width: 28px; height: 28px; }
-body.v-ide.mode-e #rt-bar .btn.run:active{ background: none; color: var(--ink); transition-duration: 0s, 120ms; transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine){body.v-ide.mode-e #rt-bar .btn.run:hover{ background: none; opacity: 1; }
-}
 body.v-ide.mode-e .fmenu{ position: fixed; z-index: 40; width: min(300px, calc(100vw - 16px)); max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--sb-glass); -webkit-backdrop-filter: var(--sb-glass-blur); backdrop-filter: var(--sb-glass-blur); box-shadow: var(--sb-glass-shadow); border-radius: 14px; transform-origin: 20px 0; transform: scale(0.96); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 180ms var(--ease-out), opacity 140ms ease-out, visibility 0s 180ms; }
 body.v-ide.mode-e .fmenu.open{ transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform 180ms var(--ease-out), opacity 140ms ease-out, visibility 0s; }
 body.v-ide.mode-e .fm-h{ font-size: 12px; color: var(--text2); padding: 6px 10px 4px; }
@@ -579,13 +541,9 @@ body.v-ide.mode-e .fm-it{ width: 100%; min-height: 44px; display: flex; align-it
 body.v-ide.mode-e .fm-it svg{ width: 22px; height: 22px; color: var(--text2); flex: none; }
 body.v-ide.mode-e .fm-it:active{ background: var(--hl); }
 body.v-ide.mode-e .fm-it.danger, body.v-ide.mode-e .fm-it.danger svg{ color: var(--bad); }
-body.v-ide.mode-e .fm-areas{ display: flex; gap: 2px; }
-body.v-ide.mode-e .fm-ar{ flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 6px; border: 0; background: transparent; color: #6f6f6f; border-radius: var(--r-ctl); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 200ms var(--ease-out), transform 120ms var(--ease-out); }
-body.v-ide.mode-e .fm-ar svg{ width: 26px; height: 26px; flex: none; }
-body.v-ide.mode-e .fm-ar[aria-pressed="true"]{ color: var(--ink); }
-body.v-ide.mode-e .fm-ar:active{ transform: scale(0.97); }
+
 body.v-ide.mode-e .fm-foot{ display: flex; align-items: center; gap: 4px; padding: 0 0 0 2px; }
-@media (hover: hover) and (pointer: fine){body.v-ide.mode-e .fm-it:hover, body.v-ide.mode-e .edt:hover, body.v-ide.mode-e .fm-ar:hover{ background: var(--hl); }
+@media (hover: hover) and (pointer: fine){body.v-ide.mode-e .fm-it:hover, body.v-ide.mode-e .edt:hover{ background: var(--hl); }
 }
 body.v-ide.mode-e .CodeMirror-code:focus-visible { outline: none; }
 
@@ -616,7 +574,6 @@ body.v-ide.mode-e .fbar .f-txt{ flex: none; height: 36px; padding: 0 12px; borde
 body.v-ide.mode-e #rt-bar .iconbtn.hist{ width: 40px; height: 44px; color: var(--ink); }
 body.v-ide.mode-e #rt-bar .iconbtn.hist svg{ width: 24px; height: 24px; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.3; pointer-events: none; }
-body.v-ide.mode-e #rt-bar .rt-ed-act{ gap: 0; }
 
 /* ---------- Design-Update 21.12.2026 (Anthropic-Design-Skill) ----------
    Code ist die Hauptfläche: schwarz mit feiner Kante. Die Konsole ist eine ruhige Fläche ohne Kante.
@@ -638,7 +595,8 @@ body.v-ide.mode-e .edt b .ext{ color: var(--text2); font-weight: 400; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist{ color: var(--text2); }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.35; }
 /* Ausführen und Stopp: weißes Zeichen ohne Kreis (Wahl A, 22.12.2026) */
-body.v-ide.mode-e #rt-bar .btn.run{ margin-left: 4px; }
+body.v-ide.mode-e #rt-bar .btn.run{ width: 44px; min-width: 44px; min-height: 36px; padding: 0; margin-left: 4px; border: 0; border-radius: 10px; background: none; color: var(--ink); transition: transform 120ms var(--ease-out); }
+body.v-ide.mode-e #rt-bar .btn.run:active{ transform: scale(0.97); }
 body.v-ide.mode-e #rt-bar .btn.run svg{ width: 26px; height: 26px; }
 body.v-ide.mode-e .info .row{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 /* Das Band: läuft das Programm, gleitet ein heller Strich über die Kante des Codes; am Ende wird er grün oder rot und verblasst */

@@ -29,7 +29,6 @@ const ICON = {
   doc: SFI('document', { b: 2.4 }),
   chev: SFI('chevron.down', { b: 3 }),
   enter: SFI('return', { b: 2.4 }),
-  sparkle: SFI('sparkle', { b: 2.4 }),
   pencil: SFI('pencil', { b: 2.4 }),
   copy: SFI('document.on.document', { b: 2.4 }),
   trash: SFI('trash', { b: 2.4 }),
@@ -55,6 +54,7 @@ const S = {
   files: new Map(), openId: null, seeded: false, view: 'code', run: null, out: [], pref: lsGet(LS_PREF) || {}
 };
 function saveLocal() {
+  clearTimeout(saveT);
   const o = {};
   for (const [id, f] of S.files) o[id] = { name: f.name, code: f.code, t: f.t, del: !!f.del };
   if (!lsSet(LS_FILES, o) && window.SBToast) SBToast({ title: 'Nicht gespeichert. Speicher voll oder gesperrt.', type: 'error' });
@@ -74,12 +74,9 @@ const visible = () => [...S.files.values()].filter(f => !f.del).sort((a, b) => a
 const cur = () => { const f = S.files.get(S.openId); return f && !f.del ? f : null; };
 const newId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-// ---------- Speichern ----------
-// Alles liegt auf diesem Geraet. Die Datenschicht ist bewusst klein: Aenderung, kurz warten, sichern.
-function queueWrite() { saveLocalSoon(); }
-function flushWrite() { saveLocal(); }
-
 // ---------- Dateien ----------
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RESERVED = new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends false final finally float for goto if implements import instanceof int interface long native new null package private protected public return short static strictfp super switch synchronized this throw throws transient true try var void volatile while yield record String _').split(' '));
 const HELLO = 'void main() {\n    IO.println("Hello World!");\n}\n';
 const TEMPLATES = [
   { id: 'vl', title: 'Hello World', sub: 'void main() wie in der Vorlesung', code: () => HELLO, pos: [1, 31] },
@@ -94,21 +91,21 @@ function normName(raw) {
 function nameError(base, exceptId) {
   if (!base) return 'Gib einen Namen ein.';
   if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(base)) return 'Nur Buchstaben, Ziffern und _, am Anfang keine Ziffer. Umlaute und Leerzeichen gehen nicht.';
-  if (['class', 'void', 'int', 'public', 'static', 'new', 'if', 'for', 'while', 'return', 'String'].includes(base)) return 'Dieser Name ist in Java reserviert.';
+  if (RESERVED.has(base)) return 'Dieser Name ist in Java reserviert.';
   if (visible().some(f => f.id !== exceptId && f.name.toLowerCase() === (base + '.java').toLowerCase())) return 'Eine Datei mit diesem Namen gibt es schon.';
   return '';
 }
 function createFile(name, code) {
   const f = { id: newId(), name, code, t: Date.now(), del: false };
   S.files.set(f.id, f);
-  saveLocalSoon(); queueWrite(f.id); renderFiles();
+  saveLocalSoon(); renderFiles();
   return f;
 }
-function touch(f) { f.t = Date.now(); saveLocalSoon(); queueWrite(f.id); }
+function touch(f) { f.t = Date.now(); saveLocalSoon(); }
 function openFile(id) {
   const f = S.files.get(id);
   if (!f || f.del) return;
-  if (S.openId && S.openId !== id) flushWrite(S.openId);
+  if (S.openId && S.openId !== id) saveLocal();
   if (S.openId !== id) stopRun(false);
   S.openId = id;
   lsSet(LS_OPEN, id);
@@ -174,17 +171,18 @@ const picker = h('input', { type: 'file', accept: '.java,.txt,.json,text/plain,a
 picker.addEventListener('change', async () => {
   const picked = [...picker.files];
   picker.value = '';
-  let last = null;
+  let last = null, count = 0;
   for (const file of picked) {
-    if (/\.json$/i.test(file.name)) { const n = await restoreBackup(file); if (n) last = cur() || last; continue; }
+    if (/\.json$/i.test(file.name)) { await restoreBackup(file); continue; }
     const raw = file.name.replace(/\.(java|txt)$/i, '').replace(/[^A-Za-z0-9_$]/g, '_').replace(/^(?=\d)/, '_') || 'Import';
     let base = raw, i = 2;
     while (nameError(base) && i < 1000) base = raw + i++;
-    last = createFile(base + '.java', await file.text());
+    last = createFile(base + '.java', await file.text()); count++;
   }
-  if (last) { openFile(last.id); toast(picked.length === 1 ? 'Importiert' : picked.length + ' Dateien importiert'); }
+  if (last) { openFile(last.id); toast(count === 1 ? 'Importiert' : count + ' Dateien importiert'); }
+  else if (!cur() && visible().length) openFile(visible()[0].id);
 });
-// Alles sichern: eine JSON-Datei mit allen Dateien und Einstellungen; Laden legt die Dateien dazu, nichts wird überschrieben
+// Alles sichern: eine JSON-Datei mit allen Dateien; Laden legt sie dazu, nichts wird überschrieben ('ada' bleibt als Kennung alter Sicherungen)
 async function sendFile(file) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return; }
@@ -195,16 +193,16 @@ async function sendFile(file) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function backupAll() {
-  flushWrite();
+  saveLocal();
   const files = visible().map(f => ({ name: f.name, code: f.code, t: f.t }));
   if (!files.length) { toast('Noch nichts zu sichern'); return; }
   const day = new Date().toISOString().slice(0, 10);
-  await sendFile(new File([JSON.stringify({ app: 'ada', v: 1, saved: day, pref: S.pref, files }, null, 1)], 'Ada-Sicherung-' + day + '.json', { type: 'application/json' }));
+  await sendFile(new File([JSON.stringify({ app: 'ada', v: 1, saved: day, pref: S.pref, files }, null, 1)], 'Editor-Sicherung-' + day + '.json', { type: 'application/json' }));
 }
 async function restoreBackup(file) {
   let d = null;
   try { d = JSON.parse(await file.text()); } catch (e) { /* unten */ }
-  if (!d || d.app !== 'ada' || !Array.isArray(d.files)) { toast({ title: 'Keine Ada-Sicherung', desc: file.name, type: 'error' }); return 0; }
+  if (!d || d.app !== 'ada' || !Array.isArray(d.files)) { toast({ title: 'Keine Editor-Sicherung', desc: file.name, type: 'error' }); return 0; }
   let n = 0;
   for (const x of d.files) {
     if (!x || typeof x.name !== 'string' || typeof x.code !== 'string') continue;
@@ -516,7 +514,7 @@ const NOT_TYPE = new Set(['return', 'new', 'else', 'throw', 'case', 'yield', 'do
 const KW_PAREN = new Set(['if', 'for', 'while', 'switch', 'catch', 'synchronized', 'return', 'new', 'throw', 'else', 'do', 'try', 'case']);
 cm.addOverlay({
   token(stream) {
-    if (stream.peek() === ' ' && /^ *$/.test(stream.string.slice(0, stream.pos))) {
+    if (stream.peek() === ' ' && !/[^ ]/.test(stream.string.slice(0, stream.pos))) {
       const col = stream.pos;
       if (col % 4 === 0 && stream.match(/^ {4}/)) return col === 0 ? null : 'indent';
       stream.next();
@@ -639,16 +637,17 @@ function javaHint(c) {
     .sort((a, b) => (b.startsWith(pre) - a.startsWith(pre)) || a.length - b.length || a.localeCompare(b)).slice(0, 12);
   return mk(f, cur.ch - pre.length);
 }
-function saveNow() { const f = cur(); if (f) { flushWrite(f.id); saveLocal(); toast('Gespeichert'); } }
+function saveNow() { if (cur()) { saveLocal(); toast('Gespeichert'); } }
 
 // Fehler im Editor markieren
-let marks = [];
+let marks = [], errLines = [];
 function clearMarks() {
   cm.operation(() => {
     marks.forEach(m => m.clear ? m.clear() : null);
     marks = [];
     cm.clearGutter('err-gutter');
-    for (let i = 0; i < cm.lineCount(); i++) cm.removeLineClass(i, 'background', 'cm-errline');
+    errLines.forEach(l => cm.removeLineClass(l, 'background', 'cm-errline'));
+    errLines = [];
   });
 }
 function markLines(list) {
@@ -658,7 +657,7 @@ function markLines(list) {
     for (const e of list) {
       const ln = (e.line | 0) - 1;
       if (ln < 0 || ln >= cm.lineCount()) continue;
-      cm.addLineClass(ln, 'background', 'cm-errline');
+      errLines.push(cm.addLineClass(ln, 'background', 'cm-errline'));
       cm.setGutterMarker(ln, 'err-gutter', h('div', { class: 'err-dot' }));
       if (seen.has(ln)) continue;
       seen.add(ln);
@@ -710,7 +709,7 @@ function setCon(open, anim) {
 function showCon() { if (!conOn()) setCon(true, true); }
 setCon(false, false);
 if (S.pref.conH) requestAnimationFrame(() => setConH(S.pref.conH, false));
-window.addEventListener('resize', () => { if (S.pref.conH) setConH(S.pref.conH, false); });
+window.addEventListener('resize', () => { if (S.pref.conH) setConH(S.pref.conH, false); }); // nicht speichern: die Tastatur soll die gewählte Höhe nicht verkleinern
 conHead.addEventListener('pointerdown', e => {
   if (e.button > 0 || e.target.closest('button')) return;
   e.preventDefault();
@@ -783,6 +782,8 @@ function ribbon(kind) {
   if (st) { delete b.dataset.run; void b.offsetWidth; b.dataset.run = st; } else delete b.dataset.run;
 }
 function setStatus(kind, text) {
+  // Läuft schon: nur den Text tauschen, sonst startet der Spinner bei jedem Takt neu
+  if (kind === 'running' && statusEl.dataset.s === kind) { statusEl.lastChild.textContent = text; return; }
   statusEl.dataset.s = kind;
   ribbon(kind);
   const lead = kind === 'running' ? h('span', { class: 'spin', 'aria-hidden': 'true' })
@@ -1017,7 +1018,7 @@ function finish(r, res) {
   } else {
     showCon();
     const ex = /Exception in thread "[^"]*" ([\w.$]+)(?::[ \t]*(.*))?/.exec(errText);
-    const where = new RegExp('\\b' + r.base.replace(/\$/g, '\\$') + '\\.java:(\\d+)');
+    const where = new RegExp('\\b' + escRe(r.base) + '\\.java:(\\d+)');
     const text = ex ? errText.slice(ex.index) : S.out.map(x => x.s).join('');
     const at = where.exec(text);
     if (at && same && ex) markLines([{ line: +at[1], title: ex[1].split('.').pop() + (ex[2] ? ': ' + ex[2] : '') }]);
@@ -1038,7 +1039,7 @@ function finishTests(r, same, dur) {
   S.out = [{ k: 'o', s: clean }];
   renderOut();
   showCon();
-  const where = new RegExp('\\b' + r.base.replace(/\$/g, '\\$') + '\\.java:(\\d+)');
+  const where = new RegExp('\\b' + escRe(r.base) + '\\.java:(\\d+)');
   const marksFound = [];
   for (const block of text.split(/^ +=> /m).slice(1)) {
     const at = where.exec(block.split(/^ {2}JUnit /m)[0]);
@@ -1129,27 +1130,26 @@ function suggestName() {
 function renameFile(f, newName) {
   const oldBase = f.name.replace(/\.java$/, ''), newBase = newName.replace(/\.java$/, '');
   f.name = newName;
-  const re = new RegExp('(\\bclass\\s+)' + oldBase.replace(/\$/g, '\\$') + '\\b');
+  const re = new RegExp('(\\bclass\\s+)' + escRe(oldBase) + '(?![\\w$])');
   let classToo = false;
   if (re.test(f.code)) { f.code = f.code.replace(re, '$1' + newBase); classToo = true; loadIntoEditor(f, true); }
   touch(f); renderFiles(); renderBar();
   return classToo;
 }
-// Löschen sofort, mit „Rückgängig“ im Toast statt Rückfrage
+// Löschen sofort, mit „Rückgängig“ im Toast statt Rückfrage. Der Code bleibt gespeichert, damit nichts verloren geht.
 function deleteFile(f) {
-  const oldCode = f.code;
-  f.del = true; f.code = ''; touch(f); flushWrite(f.id);
+  f.del = true; touch(f); saveLocal();
   const v = visible();
   if (v.length) openFile(v[0].id); else { S.openId = null; loadingDoc = true; cm.setValue(''); loadingDoc = false; renderBar(); renderFiles(); newFileSheet(); }
   toast({ title: 'Gelöscht', desc: f.name, action: { label: 'Rückgängig', fn: () => {
-    f.del = false; f.code = oldCode; touch(f); flushWrite(f.id); openFile(f.id);
+    f.del = false; touch(f); saveLocal(); openFile(f.id);
   } } });
 }
 function dupFile(f) {
   const base = f.name.replace(/\.java$/, '');
   let n = base + 'Kopie', i = 2;
   while (nameError(n)) n = base + 'Kopie' + i++;
-  const code = f.code.replace(new RegExp('(\\bclass\\s+)' + base + '\\b'), '$1' + n);
+  const code = f.code.replace(new RegExp('(\\bclass\\s+)' + escRe(base) + '(?![\\w$])'), '$1' + n);
   const nf = createFile(n + '.java', code);
   openFile(nf.id); toast('Kopie angelegt');
 }
@@ -1250,6 +1250,8 @@ if (S.pref.size && S.pref.size !== 'm') document.documentElement.setAttribute('d
 // ---------- Tastatur ----------
 document.addEventListener('keydown', e => { if (!document.body.classList.contains('mode-e')) return;
   const mod = e.metaKey || e.ctrlKey;
+  // Was CodeMirror schon erledigt hat, nicht doppelt ausführen (sonst z. B. zwei Toasts bei ⌘S)
+  if (mod && e.defaultPrevented && /^[rs]$|^Enter$/i.test(e.key)) return;
   if (mod && (e.key === 'Enter' || e.key === 'r' || e.key === 'R')) { e.preventDefault(); run(); }
   if (mod && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveNow(); }
   if (mod && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); clearConsole(); if (!S.run) setStatus('idle', ''); }
@@ -1264,10 +1266,10 @@ document.addEventListener('keydown', e => { if (!document.body.classList.contain
 const noZoom = e => { if (document.body.classList.contains('mode-e')) e.preventDefault(); };
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, noZoom, { passive: false }));
 document.addEventListener('wheel', e => { if (e.ctrlKey) noZoom(e); }, { passive: false });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const f = cur(); if (f) flushWrite(f.id); saveLocal(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveLocal(); });
 window.addEventListener('pagehide', saveLocal);
 
-setInterval(() => { if (document.visibilityState === 'visible') renderFiles(); }, 60000);
+setInterval(() => { if (menuOpen()) renderFiles(); }, 60000);
 
 // ---------- Start ----------
 if (!visible().length) createFile('HelloWorld.java', HELLO);
