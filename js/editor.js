@@ -667,7 +667,7 @@ function clearMarks() {
     marks.forEach(m => m.clear ? m.clear() : null);
     marks = [];
     cm.clearGutter('err-gutter');
-    errLines.forEach(l => cm.removeLineClass(l, 'background', 'cm-errline'));
+    errLines.forEach(l => { cm.removeLineClass(l, 'background', 'cm-errline'); cm.removeLineClass(l, 'background', 'cm-warnline'); });
     errLines = [];
   });
 }
@@ -678,15 +678,18 @@ function markLines(list) {
     for (const e of list) {
       const ln = (e.line | 0) - 1;
       if (ln < 0 || ln >= cm.lineCount()) continue;
-      errLines.push(cm.addLineClass(ln, 'background', 'cm-errline'));
-      cm.setGutterMarker(ln, 'err-gutter', h('div', { class: 'err-dot' }));
-      if (seen.has(ln)) continue;
-      seen.add(ln);
-      const w = h('div', { class: 'cm-widget' }, e.hint ? h('span', null, e.hint) : null, h('b', null, e.title));
+      errLines.push(cm.addLineClass(ln, 'background', e.warn ? 'cm-warnline' : 'cm-errline'));
+      // Fehler stehen vor Warnungen in der Liste: ein roter Punkt bleibt rot
+      if (!e.warn || !seen.has(ln + '|false')) cm.setGutterMarker(ln, 'err-gutter', h('div', { class: e.warn ? 'err-dot warn' : 'err-dot' }));
+      const key = ln + '|' + !!e.warn;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const w = h('div', { class: e.warn ? 'cm-widget warn' : 'cm-widget' }, e.hint ? h('span', null, e.hint) : null, h('b', null, e.title));
       marks.push(cm.addLineWidget(ln, w));
     }
   });
-  if (list.length) {
+  // Nur zu Fehlern springen, nicht zu blossen Warnungen
+  if (list.length && !list[0].warn) {
     const ln = Math.max(0, (list[0].line | 0) - 1);
     cm.scrollIntoView({ line: ln, ch: 0 }, 80);
   }
@@ -860,6 +863,23 @@ function onOutput(r, text, stream) {
   if (!flushT) flushT = setTimeout(flushOut, 80);
   if (r.phase === 'run' && r.reads) askLater(r);
 }
+// Warnungen von javac aus der Fehlerausgabe lesen
+function javaWarnings(text) {
+  return Array.from(text.matchAll(/^(?:\/str\/)?[\w$]+\.java:(\d+): warning: (?:\[[\w-]+\] )?(.*)$/gm), m => ({ line: +m[1], title: m[2], warn: true }));
+}
+function warnLabel(r) {
+  const n = r.warnings ? r.warnings.length : 0;
+  return n ? ' · ' + n + (n === 1 ? ' Warnung' : ' Warnungen') : '';
+}
+// Uebersetzt ohne Fehler: Warnungen an die Zeile schreiben, nicht in die Konsole
+function takeWarnings(r) {
+  r.warnings = javaWarnings(errText);
+  if (!r.warnings.length) return;
+  clearTimeout(flushT); flushT = 0;
+  S.out = []; queue = []; errText = '';
+  outEl.replaceChildren();
+  if (r.fileId === S.openId && cur() && cur().code === r.code) markLines(r.warnings);
+}
 function flushOut() {
   clearTimeout(flushT); flushT = 0;
   if (!queue.length) return;
@@ -972,6 +992,7 @@ async function run() {
       onPhase: phase => {
         if (S.run !== r) return;
         r.phase = phase;
+        if (phase === 'run') takeWarnings(r);
         if (phase === 'run') { r.t0 = performance.now(); if (r.reads) { setInput(true); askLater(r); } }
         setStatus('running', labels[phase]);
       }
@@ -1018,7 +1039,7 @@ function finish(r, res) {
       errors.push({ line: +m[1], title: m[2] + (sym ? ': ' + sym[1].replace(/\s+/g, ' ') : '') });
     }
     setStatus('error', errors.length > 1 ? errors.length + ' Fehler beim Kompilieren' : '1 Fehler beim Kompilieren');
-    if (same) markLines(errors);
+    if (same) markLines(errors.concat(javaWarnings(errText)));
     if (!errors.length || !same) showCon();
     const pub = /is public, should be declared in a file named ([\w$]+)\.java/.exec(errText);
     if (pub && !nameError(pub[1], r.fileId)) {
@@ -1036,14 +1057,14 @@ function finish(r, res) {
     return;
   }
   if (res.code === 0) {
-    setStatus('done', 'Beendet · ' + dur);
+    setStatus('done', 'Beendet · ' + dur + warnLabel(r));
   } else {
     showCon();
     const ex = /Exception in thread "[^"]*" ([\w.$]+)(?::[ \t]*(.*))?/.exec(errText);
     const where = new RegExp('\\b' + escRe(r.base) + '\\.java:(\\d+)');
     const text = ex ? errText.slice(ex.index) : S.out.map(x => x.s).join('');
     const at = where.exec(text);
-    if (at && same && ex) markLines([{ line: +at[1], title: ex[1].split('.').pop() + (ex[2] ? ': ' + ex[2] : '') }]);
+    if (at && same && ex) markLines([{ line: +at[1], title: ex[1].split('.').pop() + (ex[2] ? ': ' + ex[2] : '') }, ...(r.warnings || [])]);
     setStatus('error', ex ? 'Abgebrochen' : 'Beendet mit Exit-Code ' + res.code);
   }
   requestAnimationFrame(scrollEnd);
@@ -1067,10 +1088,10 @@ function finishTests(r, same, dur) {
     const at = where.exec(block.split(/^ {2}JUnit /m)[0]);
     if (at) marksFound.push({ line: +at[1], title: block.split('\n')[0].replace(/^(org\.opentest4j\.|org\.junit\.|java\.lang\.)/, '') });
   }
-  if (same) markLines(marksFound);
+  if (same) markLines(marksFound.concat(r.warnings || []));
   if (!all) setStatus('error', 'Keine Tests gefunden');
   else if (bad) setStatus('error', bad + ' von ' + all + (all === 1 ? ' Test' : ' Tests') + ' fehlgeschlagen');
-  else setStatus('done', all + (all === 1 ? ' Test' : ' Tests') + ' bestanden · ' + dur);
+  else setStatus('done', all + (all === 1 ? ' Test' : ' Tests') + ' bestanden · ' + dur + warnLabel(r));
   requestAnimationFrame(() => { cscroll.scrollTop = 0; });
   return true;
 }
