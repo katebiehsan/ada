@@ -1254,11 +1254,9 @@ function infoSheet() {
       h('li', null, M + ' + S speichert, Tab rückt ein.'),
       h('li', null, M + ' + F sucht, ' + M + ' + / kommentiert, ' + M + ' + D dupliziert die Zeile, Alt + Pfeil verschiebt sie.'),
       h('li', null, 'Code formatieren: im Dateimenü oder ' + M + ' + Alt + L.'))),
-    h('div', null, h('h4', null, 'Java'), h('p', null, 'Echtes Java 25 (javac und JVM) auf diesem Gerät. Tests mit @Test laufen mit JUnit 4 oder 5. ', h('a', { href: './test.html' }, 'Selbsttest'))),
     h('div', null, h('h4', null, 'Offline'), offlineLine()),
     h('div', null, h('h4', null, 'Speicher'), h('p', null, 'Deine Dateien liegen nur auf diesem Gerät. Mit „Alles sichern“ bekommst du eine Datei, die du in iCloud ablegen und später oder auf einem anderen Gerät wieder laden kannst.'),
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { backupAll(); } }, 'Alles sichern'), h('button', { class: 'btn', type: 'button', onclick: () => { closeOverlay(); picker.click(); } }, 'Sicherung laden'))),
-    h('div', null, h('p', { class: 'muted' }, 'java-web (AGPL-3.0) · CodeMirror (MIT) · JetBrains Mono (OFL) · JUnit (EPL) · Hamcrest (BSD)'))));
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { backupAll(); } }, 'Alles sichern'), h('button', { class: 'btn', type: 'button', onclick: () => { closeOverlay(); picker.click(); } }, 'Sicherung laden')))));
 }
 function offlineLine() {
   const p = h('p', { 'aria-live': 'polite' });

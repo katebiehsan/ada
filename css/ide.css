@@ -630,3 +630,6 @@ body:has(.fmenu.open) .sbt-toaster{ z-index: 35; }
   body.v-ide.mode-e .fm-row .fm-it{ flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 2px; font-size: 12px; }
   body.v-ide.mode-e .off-hint{ display: block; margin-left: auto; padding-right: 10px; font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 }
+
+/* Java bereit ist der Normalfall und wird nicht angezeigt; Laden und Fehler schon. Der Platz bleibt, damit die Knöpfe rechts stehen. */
+body.v-ide.mode-e .sync[data-s="ok"]{ visibility: hidden; }
