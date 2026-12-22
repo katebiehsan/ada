@@ -1,4 +1,4 @@
-# Editor
+# Ada
 
 Java-Editor fürs iPad mit echtem Java 25 im Browser. Auf dem iPhone zum Lesen, Ausführen und für kleine Änderungen.
 
@@ -17,12 +17,12 @@ Online: GitHub Pages dieses Repos (Branch `main`, Ordner `/`). In Safari über �
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Editor |
+| `index.html` | Ada |
 | `js/editor.js` | Bedienung des Editors (Oberfläche aus Second Brain) |
 | `js/icons.js`, `js/toast.js` | Symbole und Hinweise |
 | `css/` | Farben (`tokens.css`), Editor (`ide.css`), Grundgerüst (`app.css`), Toast |
 | `engine.js` | startet Java, übersetzt, führt aus, stoppt, Dateien |
-| `test.html`, `test.js`, `tests.js`, `style.css` | Selbsttest (/editor/test.html) |
+| `test.html`, `test.js`, `tests.js`, `style.css` | Selbsttest (/ada/test.html) |
 | `lib/` | JUnit und Hamcrest |
 | `vendor/java-web/` | Java im Browser, unverändert aus npm `@project516/java-web` 0.1.3 |
 | `vendor/codemirror/` | CodeMirror 5.65.16 |
@@ -32,7 +32,7 @@ Kein Build-Schritt: Datei ändern, committen, fertig.
 ## Hinweise zum Ändern
 
 - `engine.js` spricht direkt mit `vendor/java-web/java-web-worker.js`. Das Nachrichtenformat gehört zu Version 0.1.3. Nach einem Update zuerst den Selbsttest laufen lassen.
-- Code-Dateien liegen im `localStorage` (`ramz.files.v1`), Dateien der Programme in IndexedDB `java-web`. Beides nur auf dem jeweiligen Gerät, kein Abgleich.
+- Code-Dateien liegen im `localStorage` (`ada.files.v1`), Dateien der Programme in IndexedDB `java-web`. Beides nur auf dem jeweiligen Gerät, kein Abgleich.
 - Nach einem Stopp oder einer Eingabe startet Java im Hintergrund neu und übersetzt einmal leer, damit der nächste Lauf schneller ist.
 - Der Server muss Teilabrufe (Range) für die `.jar`-Dateien beantworten.
 - Offline nutzbar, sobald Java einmal vollständig geladen wurde (Stand unter Einstellungen → Offline).
@@ -48,6 +48,6 @@ Kein Build-Schritt: Datei ändern, committen, fertig.
 ## Vergleich mit CheerpJ
 
 `vergleich/` laesst java-web und CheerpJ 5 dieselben Pruefungen ausfuehren
-(Seite: /editor/vergleich/). CheerpJ wird dabei vom Server von Leaning
+(Seite: /ada/vergleich/). CheerpJ wird dabei vom Server von Leaning
 Technologies geladen. `vergleich/lib/junit.jar`: siehe HINWEIS.txt.
 

@@ -46,7 +46,18 @@ const ICON = {
 const ico = k => h('span', { html: ICON[k], style: 'display:contents' });
 
 // ---------- Speicher (Browser) ----------
-const LS_FILES = 'ramz.files.v1', LS_OPEN = 'ramz.open.v1', LS_PREF = 'ramz.pref.v1';
+const LS_FILES = 'ada.files.v1', LS_OPEN = 'ada.open.v1', LS_PREF = 'ada.pref.v1';
+// Einmalig: vorhandene Dateien unter die aktuellen Schlüssel holen (erkannt an der Endung)
+try {
+  const old = Object.keys(localStorage).find((k) => k !== LS_FILES && k.endsWith('.files.v1'));
+  if (old && !localStorage.getItem(LS_FILES)) {
+    const pre = old.slice(0, -'.files.v1'.length);
+    for (const [from, to] of [[old, LS_FILES], [pre + '.open.v1', LS_OPEN], [pre + '.pref.v1', LS_PREF]]) {
+      const v = localStorage.getItem(from);
+      if (v !== null) { localStorage.setItem(to, v); localStorage.removeItem(from); }
+    }
+  }
+} catch {}
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
@@ -200,12 +211,12 @@ async function backupAll() {
   const files = visible().map(f => ({ name: f.name, code: f.code, t: f.t }));
   if (!files.length) { toast('Noch nichts zu sichern'); return; }
   const day = new Date().toISOString().slice(0, 10);
-  await sendFile(new File([JSON.stringify({ app: 'ada', v: 1, saved: day, pref: S.pref, files }, null, 1)], 'Editor-Sicherung-' + day + '.json', { type: 'application/json' }));
+  await sendFile(new File([JSON.stringify({ app: 'ada', v: 1, saved: day, pref: S.pref, files }, null, 1)], 'Ada-Sicherung-' + day + '.json', { type: 'application/json' }));
 }
 async function restoreBackup(file) {
   let d = null;
   try { d = JSON.parse(await file.text()); } catch (e) { /* unten */ }
-  if (!d || d.app !== 'ada' || !Array.isArray(d.files)) { toast({ title: 'Keine Editor-Sicherung', desc: file.name, type: 'error' }); return 0; }
+  if (!d || d.app !== 'ada' || !Array.isArray(d.files)) { toast({ title: 'Keine Ada-Sicherung', desc: file.name, type: 'error' }); return 0; }
   let n = 0;
   for (const x of d.files) {
     if (!x || typeof x.name !== 'string' || typeof x.code !== 'string') continue;
@@ -690,7 +701,7 @@ function renderFiles() {
 function renderBar() {
   const f = cur();
   titleName.replaceChildren(...(f ? [f.name.replace(/\.java$/, ''), h('span', { class: 'ext' }, '.java')] : ['Keine Datei']));
-  document.title = f ? f.name + ' – Editor' : 'Editor';
+  document.title = f ? f.name + ' – Ada' : 'Ada';
 }
 function closeOverlay() { setMenu(false); }
 // Konsole immer unten: schmal als Statusleiste, aufgeklappt in der zuletzt gezogenen Höhe (⌘J).
@@ -1211,13 +1222,13 @@ function fileSheet() {
     h('div', { class: 'actions' }, dupBtn, delBtn)));
 }
 // ---------- Programmdateien (liest und schreibt dein Java-Code, bleiben gespeichert) ----------
-const INTERNAL = new Set(['ramz-test.txt', 'ramz-besuch.txt']);
+const INTERNAL = /-(test|besuch)\.txt$/; // Dateien des Selbsttests
 function dataSheet() {
   const list = h('div', { class: 'datalist' }, h('p', { class: 'muted' }, 'Java wird geladen …'));
   const input = h('input', { type: 'file', multiple: true, hidden: true });
   const refresh = async () => {
     try {
-      const names = (await engine.listFiles()).filter(n => !n.startsWith('.') && !INTERNAL.has(n));
+      const names = (await engine.listFiles()).filter(n => !n.startsWith('.') && !INTERNAL.test(n));
       list.replaceChildren(...(names.length ? names.map(n => h('div', { class: 'datarow' }, h('span', null, n),
         h('button', { class: 'iconbtn sm', 'aria-label': n + ' löschen', html: ICON.trash, onclick: async () => {
           if (S.run) { toast('Stopp erst das Programm.'); return; }

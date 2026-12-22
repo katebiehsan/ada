@@ -150,10 +150,10 @@ void main() throws InterruptedException {
     info: 'schreiben, Java neu starten, lesen',
     async run(engine) {
       const stamp = String(Date.now());
-      const write = await capture(engine, `void main() throws IOException {\n    Files.writeString(Path.of("ramz-test.txt"), "${stamp}");\n}\n`);
+      const write = await capture(engine, `void main() throws IOException {\n    Files.writeString(Path.of("ada-test.txt"), "${stamp}");\n}\n`);
       expect(write.code === 0, write, 'Schreiben ging nicht.');
       await engine.restart();
-      const read = await capture(engine, 'void main() throws IOException {\n    IO.print(Files.readString(Path.of("ramz-test.txt")));\n}\n');
+      const read = await capture(engine, 'void main() throws IOException {\n    IO.print(Files.readString(Path.of("ada-test.txt")));\n}\n');
       expect(read.out === stamp, read, 'Die Datei war nach dem Neustart weg.');
     },
   },

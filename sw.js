@@ -2,8 +2,8 @@
 // App-Dateien: sofort aus dem Speicher (schneller Start), die neue Fassung wird nebenher geladen.
 // Java und JARs (gross, aendern sich nicht): einmal laden (js/offline.js), dann aus dem Speicher,
 // auch als Teilstuecke (Range), denn java-web liest die JARs stueckweise.
-const APP = 'ramz-app-14';
-const JAVA = 'ramz-java-0.1.3'; // gleicher Name wie in js/offline.js
+const APP = 'ada-app-15';
+const JAVA = 'ada-java-0.1.3'; // gleicher Name wie in js/offline.js
 
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'engine.js',
@@ -21,10 +21,23 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ramz-') && k !== APP && k !== JAVA).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  event.waitUntil(tidy().then(() => self.clients.claim()));
 });
+
+// Speicher mit früherer Kennung: Java mitnehmen (kein neuer Download), dann entfernen.
+// Erkannt am Aufbau <kennung>-java-<version>, denn die Adresse teilt sich den Speicher mit anderen Apps.
+async function tidy() {
+  const keys = await caches.keys();
+  for (const key of keys) {
+    const pre = key.endsWith(JAVA.slice(JAVA.indexOf('-'))) && key !== JAVA ? key.slice(0, key.indexOf('-java-')) : '';
+    if (!pre) continue;
+    const from = await caches.open(key), to = await caches.open(JAVA);
+    for (const req of await from.keys()) await to.put(req, await from.match(req));
+    await caches.delete(key);
+    await Promise.all(keys.filter((k) => k.startsWith(pre + '-app-')).map((k) => caches.delete(k)));
+  }
+  await Promise.all(keys.filter((k) => k.startsWith('ada-app-') && k !== APP).map((k) => caches.delete(k)));
+}
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;

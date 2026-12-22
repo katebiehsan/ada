@@ -75,7 +75,7 @@ const passed = (results) => results.filter((r) => r.ok).length;
 function buildReport(all) {
   const pad = (text, width) => String(text).padEnd(width);
   const lines = [
-    `Ramz Vergleich${cancelled ? ' (abgebrochen)' : ''}`,
+    `Ada Vergleich${cancelled ? ' (abgebrochen)' : ''}`,
     `${pad('', 28)}${pad('java-web', 12)}CheerpJ`,
     ...TESTS.map((test, i) => `${pad(test.name, 28)}${pad(all.javaweb[i]?.text ?? '–', 12)}${all.cheerpj[i]?.text ?? '–'}`),
     `${pad('Bestanden', 28)}${pad(`${passed(all.javaweb)}/${TESTS.length}`, 12)}${passed(all.cheerpj)}/${TESTS.length}`,

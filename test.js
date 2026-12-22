@@ -3,8 +3,8 @@ import { TESTS } from './tests.js';
 
 const $ = (id) => document.getElementById(id);
 const engine = new JavaEngine('./vendor/java-web/');
-const VISIT = 'ramz-besuch.txt';
-const CODE = 'ramz.test.code';
+const VISIT = 'ada-besuch.txt';
+const CODE = 'ada.test.code';
 
 const testButton = $('test');
 const copyButton = $('copy');
@@ -91,7 +91,7 @@ testButton.addEventListener('click', async () => {
     const summary = `${passed} von ${TESTS.length} bestanden`;
     $('summary').textContent = `${summary}. Datei vom letzten Besuch noch da: ${visit}.`;
     report = [
-      `Editor Testseite: ${summary}`,
+      `Ada Testseite: ${summary}`,
       ...lines,
       `Datei vom letzten Besuch: ${visit}`,
       `Breite: ${innerWidth} px, Home-Bildschirm: ${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'ja' : 'nein'}`,
@@ -256,7 +256,7 @@ inputForm.addEventListener('submit', (event) => {
 async function refreshFiles() {
   if (busy) return;
   try {
-    const names = (await engine.listFiles()).filter((name) => name !== VISIT && name !== 'ramz-test.txt' && !name.startsWith('.'));
+    const names = (await engine.listFiles()).filter((name) => name !== VISIT && name !== 'ada-test.txt' && !name.startsWith('.'));
     fileList.replaceChildren(...names.map((name) => {
       const li = document.createElement('li');
       li.textContent = name;

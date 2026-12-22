@@ -1,7 +1,7 @@
 // Laedt Java und die JARs im Hintergrund in den Speicher, damit der Editor ohne Netz laeuft.
 // Die Liste (Datei, Groesse) gehoert zu java-web 0.1.3; bei einem Update neu erzeugen und CACHE hochzaehlen.
 (() => {
-  const CACHE = 'ramz-java-0.1.3'; // gleicher Name wie in sw.js
+  const CACHE = 'ada-java-0.1.3'; // gleicher Name wie in sw.js
   const FILES = [
   ['vendor/java-web/java-web-worker.js', 462856],
   ['vendor/java-web/boot.pack', 6156801],
@@ -66,9 +66,16 @@
     try {
       await navigator.serviceWorker.ready;
       const cache = await caches.open(CACHE);
+      // Schon geladenes Java unter früherer Kennung übernehmen statt neu zu laden
+      for (const key of await caches.keys()) {
+        if (key === CACHE || !key.endsWith('-java-0.1.3')) continue;
+        const old = await caches.open(key);
+        for (const req of await old.keys()) await cache.put(req, await old.match(req));
+        await caches.delete(key);
+      }
       const have = new Set((await cache.keys()).map((r) => r.url));
       const missing = FILES.filter((f) => !have.has(new URL(f[0], location.href).href));
-      if (!missing.length) { say('Bereit. Der Editor läuft ohne Netz.'); return; }
+      if (!missing.length) { say('Bereit. Ada läuft ohne Netz.'); return; }
       if (!navigator.onLine) { say('Noch nicht vollständig. Einmal mit Netz öffnen.'); return; }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       let done = TOTAL - missing.reduce((sum, f) => sum + f[1], 0);
@@ -80,7 +87,7 @@
         await cache.put(path, response);
         done += size;
       }
-      say('Bereit. Der Editor läuft ohne Netz.');
+      say('Bereit. Ada läuft ohne Netz.');
       if (window.SBToast) SBToast({ title: 'Offline bereit', type: 'success' });
     } catch (error) {
       console.warn(error);

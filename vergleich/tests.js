@@ -44,8 +44,8 @@ function expect(condition, result, message) {
 const hello = (text) => `void main() {\n    IO.println("${text}");\n}\n`;
 
 async function stillRuns(engine) {
-  const r = await capture(engine, hello('Hallo Ramz'));
-  expect(r.code === 0 && r.out === 'Hallo Ramz\n', r, 'Danach läuft Java nicht mehr.');
+  const r = await capture(engine, hello('Hallo Ada'));
+  expect(r.code === 0 && r.out === 'Hallo Ada\n', r, 'Danach läuft Java nicht mehr.');
 }
 
 async function stopEndless(engine, source) {
@@ -68,8 +68,8 @@ export const TESTS = [
     name: 'Erster Start',
     info: 'Java laden, übersetzen, ausführen',
     async run(engine) {
-      const r = await capture(engine, hello('Hallo Ramz'));
-      expect(r.code === 0 && r.out === 'Hallo Ramz\n', r, 'Falsche oder fehlende Ausgabe.');
+      const r = await capture(engine, hello('Hallo Ada'));
+      expect(r.code === 0 && r.out === 'Hallo Ada\n', r, 'Falsche oder fehlende Ausgabe.');
     },
   },
   {
