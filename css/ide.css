@@ -576,12 +576,13 @@ body.v-ide.mode-e #rt-bar .iconbtn.hist svg{ width: 24px; height: 24px; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.3; pointer-events: none; }
 
 /* ---------- Design-Update 21.12.2026 (Anthropic-Design-Skill) ----------
-   Code ist die Hauptfläche: Graphit (#222222). Die Konsole ist eine ruhige Fläche ohne Kante.
+   Code ist die Hauptfläche: dunkles Graphit (#141414). Die Konsole ist eine ruhige Fläche ohne Kante.
    Gestaltet wird an einer Stelle kräftig: das Band über dem Code (Zeichen aus dem Ada-Icon) zeigt den Lauf. */
 html body.v-ide.mode-e{ --code-row: rgba(255, 255, 255, 0.05); --r-pane: 20px; }
 body.v-ide.mode-e .panes{ padding: 0 12px 12px; gap: 12px; row-gap: 12px; }
 body.v-ide.mode-e .pane{ border-radius: var(--r-pane); }
 body.v-ide.mode-e .pane.code{ border-color: transparent; }
+body.v-ide.mode-e .pane.code, body.v-ide.mode-e .pane.code .CodeMirror-gutters{ background: #141414; }
 body.v-ide.mode-e .pane.console{ background: var(--page); border-color: var(--line-soft); }
 body.v-ide.mode-e .chead{ border-bottom-color: transparent; }
 body.v-ide.mode-e .chead b{ font-size: 15px; font-weight: 600; color: var(--ink); }
