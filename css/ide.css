@@ -657,3 +657,6 @@ body.v-ide.mode-e[data-run="bad"] .pane.code::before{ background: var(--bad); an
   body.v-ide.mode-e[data-run="ok"] .pane.code::before, body.v-ide.mode-e[data-run="bad"] .pane.code::before{ animation: e-ribbon-fade 1600ms linear forwards; }
 }
 @keyframes e-ribbon-fade{ 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Terminal reines Schwarz (Wunsch 22.12.2026) */
+body.v-ide.mode-e .pane.console, body.v-ide.mode-e .pane.console .cin{ background: #000; }
