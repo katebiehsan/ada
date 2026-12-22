@@ -402,7 +402,6 @@ body.v-ide.mode-e .cm-widget b::before, body.v-ide.mode-e .status[data-s="error"
 body.v-ide.mode-e .cm-widget b::before{ margin-right: 6px; vertical-align: -2px; }
 body.v-ide.mode-e .cm-widget b{ display: block; font-family: var(--font-code); font-weight: 400; font-size: 12px; color: var(--bad); }
 body.v-ide.mode-e .cm-widget span + b{ margin-top: 2px; color: var(--text2); }
-body.v-ide.mode-e .cm-warnline{ background: rgba(228, 156, 6, .12); }
 body.v-ide.mode-e .cm-widget.warn{ border-left-color: var(--sb-warn); }
 body.v-ide.mode-e .cm-widget.warn b{ color: var(--sb-warn); }
 body.v-ide.mode-e .cm-widget.warn b::before{ -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M12 5v9M12 19h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M12 5v9M12 19h.01'/%3E%3C/svg%3E"); }
