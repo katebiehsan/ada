@@ -1,17 +1,17 @@
 :root {
   color-scheme: dark;
   --page: #191919;
-  --surface: #222222;
-  --raised: #2a2a2a;
-  --line: rgba(255, 255, 255, .14);
-  --line-soft: rgba(255, 255, 255, .09);
-  --ink: #eeeeee;
-  --text-2: #9b9ba4;
-  --hint: #666670;
-  --code: #1e1f22;
-  --code-ink: #bcbec4;
-  --ok: #a4d8c0;
-  --bad: #e89a9a;
+  --surface: #1f1f1f;
+  --raised: #3b3b3b;
+  --line: #222222;
+  --line-soft: #222222;
+  --ink: #efefef;
+  --text-2: #9c9c9c;
+  --hint: #828282;
+  --code: #191919;
+  --code-ink: #f3f7f6;
+  --ok: #53c556;
+  --bad: #f49090;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --mono: ui-monospace, monospace;
 }
@@ -51,7 +51,7 @@ button {
   -webkit-tap-highlight-color: transparent;
   transition: transform 160ms var(--ease-out), opacity 160ms ease;
 }
-button.primary { background: var(--ink); border-color: var(--ink); color: #141416; }
+button.primary { background: var(--ink); border-color: var(--ink); color: #191919; }
 button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .4; cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -94,7 +94,7 @@ textarea {
   border-radius: 12px;
   background: var(--code);
   color: var(--code-ink);
-  caret-color: #ced0d6;
+  caret-color: #f3f7f6;
   resize: vertical;
   tab-size: 4;
   white-space: pre;
