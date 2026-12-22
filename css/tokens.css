@@ -2,18 +2,18 @@
   /* Second Brain – gemeinsame Farbliste (Sonner dunkel). Die Bereiche verweisen hierauf.
      Editor-Code (IntelliJ New UI Dark) und Syntaxfarben bleiben bewusst eigene Werte. */
   --sb-bg: #191919; /* graphit, wie Notizen, Kartei, Kalender */
-  --sb-bar: #222222; /* Fläche für Chips, Knöpfe, Felder */
-  --sb-surface: #222222;
+  --sb-bar: #202020; /* Fläche für Chips, Knöpfe, Felder */
+  --sb-surface: #202020;
   --sb-raised: #2a2a2a;
   --sb-line-soft: rgba(255, 255, 255, .09);
   --sb-line: rgba(255, 255, 255, .14);
   --sb-sep: rgba(255, 255, 255, .09); /* Trennlinien zwischen Zeilen und Abschnitten: bewusst dunkler als Apples separator (Entscheidung 16.11.2026) */
   --sb-sep-w: .5px; /* Linienstärke: eine Haarlinie, auf dem iPhone genau ein Geräte-Pixel */
   --sb-ink: #eeeeee;
-  --sb-text2: #9b9ba4; /* secondaryLabel */
-  --sb-hint: #9b9ba4; /* lesbare Hinweise, nie .3 */
-  --sb-faint: #666670; /* tertiaryLabel: nur Chevrons und Platzhalter */
-  --sb-dim: #666670; /* graue Kalender, Symbole in Ruhe */
+  --sb-text2: #9c9c9c; /* secondaryLabel */
+  --sb-hint: #9c9c9c; /* lesbare Hinweise, nie .3 */
+  --sb-faint: #818181; /* tertiaryLabel: nur Chevrons und Platzhalter */
+  --sb-dim: #818181; /* graue Kalender, Symbole in Ruhe */
   --sb-good: #a4d8c0;
   --sb-bad: #e89a9a;
   --sb-warn: #e9c46a;
@@ -23,10 +23,10 @@
   --sb-on-ink: #141416;
   --sb-chalk: #ecece8; /* Hauptknopf: helles Kreidegrau mit dunklem Zeichen */
   /* Glas nur für Sheets und Popover (nie Leisten): dunkles Glas (Entscheidung 19.11.2026), Abdunklung dahinter */
-  --sb-glass: rgba(34, 34, 34, .6);
+  --sb-glass: rgba(32, 32, 32, .6);
   --sb-glass-blur: blur(10px) saturate(200%);
   --sb-glass-shadow: inset 0 .5px 0 rgba(255, 255, 255, .15), 0 8px 32px rgba(0, 0, 0, .4);
   --sb-scrim: rgba(0, 0, 0, .55);
 }
-@media (prefers-reduced-transparency: reduce) { :root { --sb-glass: #222222; --sb-glass-blur: none; } }
-@media (prefers-contrast: more) { :root { --sb-glass: #222222; --sb-glass-shadow: 0 0 0 1px #666670; } }
+@media (prefers-reduced-transparency: reduce) { :root { --sb-glass: #202020; --sb-glass-blur: none; } }
+@media (prefers-contrast: more) { :root { --sb-glass: #202020; --sb-glass-shadow: 0 0 0 1px #666670; } }
