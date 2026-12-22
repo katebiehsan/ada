@@ -528,6 +528,7 @@ cm.on('change', () => { updateHist(); fChanged(); });
 // Färbung: Methoden und Klassen zusätzlich zum Java-Modus
 const KNOWN_CLS = new Set(['IO', 'System', 'Math', 'String', 'Integer', 'Double', 'Long', 'Character', 'Boolean', 'Arrays', 'Scanner', 'Random', 'StringBuilder', 'Float', 'Short', 'Byte', 'Object']);
 const NOT_TYPE = new Set(['return', 'new', 'else', 'throw', 'case', 'yield', 'do', 'in', 'instanceof']);
+const FLOW = new Set(['if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue', 'return', 'yield', 'new', 'throw', 'throws', 'try', 'catch', 'finally']);
 const KW_PAREN = new Set(['if', 'for', 'while', 'switch', 'catch', 'synchronized', 'return', 'new', 'throw', 'else', 'do', 'try', 'case']);
 cm.addOverlay({
   token(stream) {
@@ -540,6 +541,7 @@ cm.addOverlay({
     if (/[{}()\[\];,.]/.test(stream.peek())) { stream.next(); return 'jpunct'; }
     if (stream.match(/^[A-Za-z_$][\w$]*/)) {
       const w = stream.current();
+      if (FLOW.has(w)) return 'jflow';
       // wie in der Vorlage: ein Name vor dem Punkt (System.out, Model.X) ist hellblau
       if (/^[A-Z]/.test(w) && stream.match(/^\s*\./, false)) return 'jobj';
       if (KNOWN_CLS.has(w)) return 'jclass';
