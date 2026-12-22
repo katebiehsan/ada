@@ -131,14 +131,16 @@ const titleBtn = h('button', { class: 'edt', type: 'button', 'aria-haspopup': 'm
 const menuItem = (icon, label, fn, cls) => h('button', { class: 'fm-it' + (cls ? ' ' + cls : ''), type: 'button', role: 'menuitem', onclick: () => { setMenu(false); fn(); } }, ico(icon), h('span', null, label));
 const bootEl = h('span', null, 'Java wird geladen …');
 const syncEl = h('div', { class: 'sync', 'data-s': 'loading' }, h('i'), bootEl);
+const trashBtn = h('button', { class: 'iconbtn sm', type: 'button', 'aria-label': 'Papierkorb', title: 'Papierkorb', hidden: true, onclick: () => { setMenu(false); trashSheet(); }, html: ICON.trash });
 const fmenu = h('div', { class: 'fmenu', role: 'menu', 'aria-label': 'Dateien' },
   h('div', { class: 'fm-h' }, 'Dateien'),
   fileList,
   h('div', { class: 'fm-sep' }),
   menuItem('plus', 'Neue Datei', () => newFileSheet()),
-  menuItem('copy', 'Duplizieren', () => { const f = cur(); if (f) dupFile(f); }),
-  menuItem('pencil', 'Umbenennen …', () => fileSheet()),
-  menuItem('trash', 'Löschen', () => { const f = cur(); if (f) deleteFile(f); }, 'danger'),
+  h('div', { class: 'fm-row' },
+    menuItem('copy', 'Duplizieren', () => { const f = cur(); if (f) dupFile(f); }),
+    menuItem('pencil', 'Umbenennen …', () => fileSheet()),
+    menuItem('trash', 'Löschen', () => { const f = cur(); if (f) deleteFile(f); }, 'danger')),
   h('div', { class: 'fm-sep' }),
   menuItem('find', 'Suchen und Ersetzen …', () => fOpenBar(true)),
   menuItem('cmt', 'Zeile kommentieren', () => toggleComment(cm)),
@@ -150,6 +152,7 @@ const fmenu = h('div', { class: 'fmenu', role: 'menu', 'aria-label': 'Dateien' }
   h('div', { class: 'fm-sep' }),
   h('div', { class: 'fm-foot' },
     syncEl,
+    trashBtn,
     h('button', { class: 'iconbtn sm', type: 'button', 'aria-label': 'Hilfe und Einstellungen', title: 'Hilfe und Einstellungen', onclick: () => { setMenu(false); infoSheet(); }, html: ICON.gear })));
 const menuOpen = () => fmenu.classList.contains('open');
 function setMenu(open) {
@@ -262,6 +265,10 @@ const cin = h('div', { class: 'cin' }, h('span', { class: 'prompt', 'aria-hidden
 inField.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendInput(); } });
 const conGrip = h('div', { class: 'cgrip', 'aria-hidden': 'true' });
 const conHead = h('div', { class: 'chead', title: 'Tippen: ein- oder ausklappen (' + (IS_MAC ? '⌘' : 'Strg') + ' J) · Ziehen: Höhe', 'aria-expanded': 'false' }, h('b', null, 'Konsole'), statusEl);
+// iPhone: der Stand des einmaligen Java-Downloads steht in der Konsolenleiste statt als Meldung über dem Code
+const offEl = h('span', { class: 'off-hint' });
+conHead.append(offEl);
+window.Offline?.watch(t => { offEl.textContent = t.startsWith('Lädt') ? t : ''; });
 const paneCon = h('section', { class: 'pane console', 'aria-label': 'Konsole' },
   conGrip, conHead, cscroll, cin);
 const panes = h('div', { class: 'panes' }, paneCode, paneCon);
@@ -673,6 +680,7 @@ function markLines(list) {
 
 // ---------- Darstellung ----------
 function renderFiles() {
+  trashBtn.hidden = !trashed().length;
   const list = visible();
   fileList.replaceChildren(...list.map(f => h('button', {
     class: 'frow', role: 'listitem', 'aria-current': f.id === S.openId ? 'true' : 'false',
@@ -1144,6 +1152,33 @@ function deleteFile(f) {
   toast({ title: 'Gelöscht', desc: f.name, action: { label: 'Rückgängig', fn: () => {
     f.del = false; touch(f); saveLocal(); openFile(f.id);
   } } });
+}
+// ---------- Papierkorb (gelöschte Dateien; endgültig gelöscht wird nur von Hand) ----------
+const trashed = () => [...S.files.values()].filter(f => f.del && f.code).sort((a, b) => b.t - a.t);
+function restoreFile(f) {
+  const old = f.name.replace(/\.java$/, '');
+  let base = old, i = 2;
+  while (nameError(base, f.id) && i < 1000) base = old + i++;
+  if (base !== old) {
+    f.code = f.code.replace(new RegExp('(\\bclass\\s+)' + escRe(old) + '(?![\\w$])'), '$1' + base);
+    f.name = base + '.java';
+  }
+  f.del = false; touch(f); saveLocal(); openFile(f.id);
+}
+function trashSheet() {
+  const list = h('div', { class: 'datalist' });
+  const refresh = () => {
+    const files = trashed();
+    trashBtn.hidden = !files.length;
+    list.replaceChildren(...(files.length ? files.map(f => h('div', { class: 'datarow' }, h('span', null, f.name),
+      h('button', { class: 'btn', onclick: () => { close(); restoreFile(f); toast({ title: 'Wiederhergestellt', desc: f.name, type: 'success' }); } }, 'Wiederherstellen'),
+      h('button', { class: 'iconbtn sm', 'aria-label': f.name + ' endgültig löschen', html: ICON.trash, onclick: () => {
+        S.files.delete(f.id); saveLocal(); refresh();
+        toast({ title: 'Endgültig gelöscht', desc: f.name, action: { label: 'Rückgängig', fn: () => { S.files.set(f.id, f); saveLocal(); refresh(); } } });
+      } }))) : [h('p', { class: 'muted' }, 'Der Papierkorb ist leer.')]));
+  };
+  const close = sheet('Papierkorb', h('div', { class: 'info' }, list));
+  refresh();
 }
 function dupFile(f) {
   const base = f.name.replace(/\.java$/, '');

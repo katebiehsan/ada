@@ -72,7 +72,7 @@
       if (!navigator.onLine) { say('Noch nicht vollständig. Einmal mit Netz öffnen.'); return; }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       let done = TOTAL - missing.reduce((sum, f) => sum + f[1], 0);
-      if (window.SBToast) SBToast({ title: 'Java wird für offline geladen', desc: MB + ' MB, einmalig. Am besten im WLAN.' });
+      if (window.SBToast && !matchMedia('(max-width: 700px)').matches) SBToast({ title: 'Java wird für offline geladen', desc: MB + ' MB, einmalig. Am besten im WLAN.' });
       for (const [path, size] of missing) {
         say('Lädt: ' + Math.floor((done / TOTAL) * 100) + ' % von ' + MB + ' MB');
         const response = await fetch(path, { cache: 'no-cache' });

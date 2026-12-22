@@ -614,3 +614,19 @@ body.v-ide.mode-e[data-run="bad"] .pane.code::before{ background: var(--bad); an
 
 /* Codebereich reines Schwarz (Wunsch 22.12.2026) */
 body.v-ide.mode-e .pane.code, body.v-ide.mode-e .pane.code .CodeMirror-gutters, body.v-ide.mode-e .pane.code .loading-ed{ background: #000; }
+
+/* ---------- iPhone (22.12.2026, Design-Kritik). iPad und größer bleiben unverändert. ---------- */
+body.v-ide.mode-e .fm-row{ display: contents; }
+body.v-ide.mode-e .off-hint{ display: none; }
+/* Meldungen liegen hinter dem offenen Menü */
+body:has(.fmenu.open) .sbt-toaster{ z-index: 35; }
+@media (max-width: 700px){
+  /* mehr Breite für den Code */
+  body.v-ide.mode-e .panes{ padding-left: 6px; padding-right: 6px; }
+  body.v-ide.mode-e .CodeMirror-linenumber{ padding: 0 6px 0 4px; min-width: 20px; }
+  body.v-ide.mode-e .CodeMirror pre.CodeMirror-line, body.v-ide.mode-e .CodeMirror pre.CodeMirror-line-like{ padding: 0 4px 0 2px; }
+  /* kürzeres Menü: die drei Dateiaktionen nebeneinander */
+  body.v-ide.mode-e .fm-row{ display: flex; gap: 2px; }
+  body.v-ide.mode-e .fm-row .fm-it{ flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 2px; font-size: 12px; }
+  body.v-ide.mode-e .off-hint{ display: block; margin-left: auto; padding-right: 10px; font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
