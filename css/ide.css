@@ -654,8 +654,5 @@ body.v-ide.mode-e[data-run="bad"] .pane.code::before{ background: var(--bad); an
 }
 @keyframes e-ribbon-fade{ 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 
-/* Terminal reines Schwarz (Wunsch 22.12.2026) */
-body.v-ide.mode-e .pane.console, body.v-ide.mode-e .pane.console .cin{ background: #000; }
-
 /* Codebereich reines Schwarz (Wunsch 22.12.2026) */
 body.v-ide.mode-e .pane.code, body.v-ide.mode-e .pane.code .CodeMirror-gutters, body.v-ide.mode-e .pane.code .loading-ed{ background: #000; }
