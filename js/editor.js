@@ -23,8 +23,8 @@ function h(tag, attrs, ...kids) {
 }
 const ICON = {
   plus: SFI('plus', { b: 2.4 }),
-  run: SFI('play', { b: 2.4 }),
-  stop: SFI('stop', { b: 2.4 }),
+  run: SFI('play.fill'),
+  stop: SFI('stop.fill'),
   close: SFI('xmark', { b: 2.4 }),
   doc: SFI('document', { b: 2.4 }),
   chev: SFI('chevron.down', { b: 3 }),

@@ -2,7 +2,7 @@
 // App-Dateien: mit Netz immer die neue Fassung, ohne Netz (oder wenn es zu lange dauert) die gespeicherte.
 // Java und JARs (gross, aendern sich nicht): einmal laden (js/offline.js), dann aus dem Speicher,
 // auch als Teilstuecke (Range), denn java-web liest die JARs stueckweise.
-const APP = 'ramz-app-5';
+const APP = 'ramz-app-6';
 const JAVA = 'ramz-java-0.1.3'; // gleicher Name wie in js/offline.js
 
 const SHELL = [
