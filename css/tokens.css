@@ -9,7 +9,7 @@
   --sb-line: rgba(255, 255, 255, .14);
   --sb-sep: rgba(255, 255, 255, .09); /* Trennlinien zwischen Zeilen und Abschnitten: bewusst dunkler als Apples separator (Entscheidung 16.11.2026) */
   --sb-sep-w: .5px; /* Linienstärke: eine Haarlinie, auf dem iPhone genau ein Geräte-Pixel */
-  --sb-ink: #f3f3f5;
+  --sb-ink: #eeeeee;
   --sb-text2: #9b9ba4; /* secondaryLabel */
   --sb-hint: #9b9ba4; /* lesbare Hinweise, nie .3 */
   --sb-faint: #666670; /* tertiaryLabel: nur Chevrons und Platzhalter */

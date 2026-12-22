@@ -263,7 +263,7 @@ html body.v-ide.mode-e{
   --scrim: var(--sb-scrim);
   
   /* Syntaxfarben: GitHub Dark, Hintergrund reines Schwarz (Wunsch 14.12.2026) */
-  --code-fg: #e6e6ea;
+  --code-fg: #eeeeee;
   --code-ln: #6e7681;
   --code-row: #161616;
   --code-caret: #ffffff;
@@ -632,3 +632,6 @@ body:has(.fmenu.open) .sbt-toaster{ z-index: 35; }
 
 /* Java bereit ist der Normalfall und wird nicht angezeigt; Laden und Fehler schon. Der Platz bleibt, damit die Knöpfe rechts stehen. */
 body.v-ide.mode-e .sync[data-s="ok"]{ visibility: hidden; }
+
+/* Eingetipptes */
+body.v-ide.mode-e .note textarea, body.v-ide.mode-e .cin input, body.v-ide.mode-e .field input[type="text"], body.v-ide.mode-e .fbar input{ color: #efefef; }
