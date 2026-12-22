@@ -540,6 +540,8 @@ cm.addOverlay({
     if (/[{}()\[\];,.]/.test(stream.peek())) { stream.next(); return 'jpunct'; }
     if (stream.match(/^[A-Za-z_$][\w$]*/)) {
       const w = stream.current();
+      // wie in der Vorlage: ein Name vor dem Punkt (System.out, Model.X) ist hellblau
+      if (/^[A-Z]/.test(w) && stream.match(/^\s*\./, false)) return 'jobj';
       if (KNOWN_CLS.has(w)) return 'jclass';
       if (/^[A-Z][A-Z0-9_]+$/.test(w)) return 'jconst';
       if (/^[A-Z]/.test(w)) return 'jclass';
