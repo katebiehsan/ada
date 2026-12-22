@@ -262,21 +262,21 @@ html body.v-ide.mode-e{
   --on-ink: var(--sb-on-ink);
   --scrim: var(--sb-scrim);
   
-  /* Syntaxfarben: GitHub Dark, Hintergrund reines Schwarz (Wunsch 14.12.2026) */
-  --code-fg: #eeeeee;
+  /* Syntaxfarben nach Vorlage-Screenshot, Hintergrund dunkles Graphit (Wunsch 22.12.2026) */
+  --code-fg: #a6d8f7;
   --code-ln: #6e7681;
   --code-row: #161616;
   --code-caret: #ffffff;
-  --syn-kw: #ff7b72;
-  --syn-fn: #d2a8ff;
-  --syn-decl: #d2a8ff;
-  --syn-cls: #ffa657;
-  --syn-str: #a5d6ff;
-  --syn-num: #79c0ff;
-  --syn-com: #9198a1;
-  --syn-punct: #f0f6fc;
-  --syn-const: #79c0ff;
-  --syn-ann: #d2a8ff;
+  --syn-kw: #569cd6;
+  --syn-fn: #dcdcb4;
+  --syn-decl: #dcdcb4;
+  --syn-cls: #61c3ad;
+  --syn-str: #c79381;
+  --syn-num: #b5cea8;
+  --syn-com: #6a9955;
+  --syn-punct: #eeeeee;
+  --syn-const: #a6d8f7;
+  --syn-ann: #dcdcb4;
   --font-ui: -apple-system, system-ui, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -373,14 +373,15 @@ body.v-ide.mode-e .CodeMirror-line::selection, body.v-ide.mode-e .CodeMirror-lin
 body.v-ide.mode-e .CodeMirror-activeline-background{ background: var(--code-row); }
 body.v-ide.mode-e .CodeMirror:not(.CodeMirror-focused) .CodeMirror-activeline-background{ background: transparent; }
 body.v-ide.mode-e .CodeMirror:not(.CodeMirror-focused) .CodeMirror-activeline-gutter .CodeMirror-linenumber{ color: var(--code-ln); }
-body.v-ide.mode-e .CodeMirror-matchingbracket{ color: var(--code-fg) !important; background: var(--hl-strong); border-radius: 3px; }
+body.v-ide.mode-e .CodeMirror-matchingbracket{ color: var(--syn-punct) !important; background: var(--hl-strong); border-radius: 3px; }
 body.v-ide.mode-e .cm-s-default .cm-variable, body.v-ide.mode-e .cm-s-default .cm-def, body.v-ide.mode-e .cm-s-default .cm-property, body.v-ide.mode-e .cm-s-default .cm-variable-3, body.v-ide.mode-e .cm-s-default .cm-variable-2, body.v-ide.mode-e .cm-s-default .cm-builtin, body.v-ide.mode-e .cm-s-default .cm-qualifier{ color: var(--code-fg); }
 body.v-ide.mode-e .cm-s-default .cm-operator{ color: var(--syn-punct); }
 body.v-ide.mode-e .cm-s-default .cm-jpunct{ color: var(--syn-punct); }
+body.v-ide.mode-e .cm-s-default .cm-jobj, body.v-ide.mode-e .cm-s-default .cm-type.cm-jobj{ color: var(--code-fg); }
 body.v-ide.mode-e .cm-s-default .cm-jmethod{ color: var(--syn-fn); }
 body.v-ide.mode-e .cm-s-default .cm-jdecl{ color: var(--syn-decl); }
 body.v-ide.mode-e .cm-s-default .cm-jclass{ color: var(--syn-cls); }
-body.v-ide.mode-e .cm-s-default .cm-jconst{ color: var(--syn-const); font-style: italic; }
+body.v-ide.mode-e .cm-s-default .cm-jconst{ color: var(--syn-const); }
 body.v-ide.mode-e .cm-s-default .cm-string.cm-jconst{ color: var(--syn-str); font-style: normal; }
 body.v-ide.mode-e .cm-s-default .cm-comment.cm-jconst{ color: var(--syn-com); }
 body.v-ide.mode-e .cm-s-default .cm-keyword, body.v-ide.mode-e .cm-s-default .cm-type{ color: var(--syn-kw); font-weight: 400; }
@@ -409,7 +410,7 @@ body.v-ide.mode-e .status .check{ animation: e-wipe 320ms var(--ease-out) 40ms b
 body.v-ide.mode-e .spin{ width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ink); animation: e-spin 600ms linear infinite; flex: none; }
 @keyframes e-spin{ to { transform: rotate(360deg); } }
 body.v-ide.mode-e .cscroll{ flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 20px; -webkit-overflow-scrolling: touch; }
-body.v-ide.mode-e .out{ margin: 0; color: var(--code-fg); font-family: var(--font-code); font-size: calc(var(--code-size) - 0.5px); line-height: 1.55; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
+body.v-ide.mode-e .out{ margin: 0; color: var(--ink); font-family: var(--font-code); font-size: calc(var(--code-size) - 0.5px); line-height: 1.55; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
 body.v-ide.mode-e .out .e{ color: var(--bad); }
 body.v-ide.mode-e .out .i{ color: var(--ink); font-weight: 600; }
 body.v-ide.mode-e .empty{ color: var(--text2); font-size: 15px; line-height: 1.5; max-width: 34ch; }
@@ -576,13 +577,13 @@ body.v-ide.mode-e #rt-bar .iconbtn.hist svg{ width: 24px; height: 24px; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.3; pointer-events: none; }
 
 /* ---------- Design-Update 21.12.2026 (Anthropic-Design-Skill) ----------
-   Code ist die Hauptfläche: GitHub Dark (#0d1117). Die Konsole ist eine ruhige Fläche ohne Kante.
+   Code ist die Hauptfläche: dunkles Graphit (#191919). Die Konsole ist eine ruhige Fläche ohne Kante.
    Gestaltet wird an einer Stelle kräftig: das Band über dem Code (Zeichen aus dem Ada-Icon) zeigt den Lauf. */
 html body.v-ide.mode-e{ --code-row: rgba(255, 255, 255, 0.05); --r-pane: 20px; }
 body.v-ide.mode-e .panes{ padding: 0 12px 12px; gap: 12px; row-gap: 12px; }
 body.v-ide.mode-e .pane{ border-radius: var(--r-pane); }
-body.v-ide.mode-e .pane.code{ border-color: transparent; }
-body.v-ide.mode-e .pane.code, body.v-ide.mode-e .pane.code .CodeMirror-gutters{ background: #0d1117; }
+body.v-ide.mode-e .pane.code{ border-color: var(--line-soft); }
+body.v-ide.mode-e .pane.code, body.v-ide.mode-e .pane.code .CodeMirror-gutters{ background: var(--sb-bg); }
 body.v-ide.mode-e .pane.console{ background: var(--page); border-color: var(--line-soft); }
 body.v-ide.mode-e .chead{ border-bottom-color: transparent; }
 body.v-ide.mode-e .chead b{ font-size: 15px; font-weight: 600; color: var(--ink); }
