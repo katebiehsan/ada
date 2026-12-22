@@ -2,7 +2,7 @@
 // App-Dateien: sofort aus dem Speicher (schneller Start), die neue Fassung wird nebenher geladen.
 // Java und JARs (gross, aendern sich nicht): einmal laden (js/offline.js), dann aus dem Speicher,
 // auch als Teilstuecke (Range), denn java-web liest die JARs stueckweise.
-const APP = 'ada-app-19';
+const APP = 'ada-app-20';
 const JAVA = 'ada-java-0.1.3'; // gleicher Name wie in js/offline.js
 
 const SHELL = [

@@ -130,7 +130,7 @@ export class JavaEngine {
       onPhase?.('compile');
       const extra = jars.map((name) => this.lib(name));
       const classpath = extra.length ? ['-cp', extra.join(':')] : [];
-      const compiled = await this.#start('com.sun.tools.javac.Main', [], ['-d', dir, '-encoding', 'UTF-8', '-proc:none', ...classpath, `/str/${name}.java`]);
+      const compiled = await this.#start('com.sun.tools.javac.Main', [], ['-d', dir, '-encoding', 'UTF-8', '-proc:none', '-Xlint:all,-options,-path,-processing,-serial,-classfile', ...classpath, `/str/${name}.java`]);
       if (compiled.stopped || stopped()) return { stopped: true };
       if (compiled.code !== 0) return { compileError: true, code: compiled.code };
       onPhase?.('run');
