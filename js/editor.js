@@ -307,7 +307,6 @@ const cm = CodeMirror(edHost, {
     Esc: c => { if (!fOpenNow()) return CodeMirror.Pass; fCloseBar(); }
   }
 });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cm.refresh()); // Zeichenbreite neu messen, sobald die Code-Schrift da ist
 // Umgebrochene Zeilen (iPhone) bleiben eingerückt, wie in IntelliJ: hängender Einzug
 cm.on('renderLine', (inst, line, elt) => {
   if (!inst.getOption('lineWrapping')) return;

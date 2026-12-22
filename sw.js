@@ -2,14 +2,13 @@
 // App-Dateien: sofort aus dem Speicher (schneller Start), die neue Fassung wird nebenher geladen.
 // Java und JARs (gross, aendern sich nicht): einmal laden (js/offline.js), dann aus dem Speicher,
 // auch als Teilstuecke (Range), denn java-web liest die JARs stueckweise.
-const APP = 'ramz-app-11';
+const APP = 'ramz-app-12';
 const JAVA = 'ramz-java-0.1.3'; // gleicher Name wie in js/offline.js
 
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'engine.js',
   'css/tokens.css', 'css/ide.css', 'css/toast.css', 'css/app.css',
   'js/icons.js', 'js/toast.js', 'js/offline.js', 'js/editor.js',
-  'fonts/jetbrains-mono-latin-400-normal.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'vendor/codemirror/codemirror.js', 'vendor/codemirror/clike.js', 'vendor/codemirror/matchbrackets.js',
   'vendor/codemirror/closebrackets.js', 'vendor/codemirror/active-line.js', 'vendor/codemirror/searchcursor.js', 'vendor/codemirror/show-hint.js',

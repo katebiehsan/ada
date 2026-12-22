@@ -1,9 +1,3 @@
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
   --page: #191919;
@@ -19,7 +13,7 @@
   --ok: #a4d8c0;
   --bad: #e89a9a;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --mono: ui-monospace, monospace;
 }
 
 * { box-sizing: border-box; }

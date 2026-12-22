@@ -26,7 +26,6 @@ Online: GitHub Pages dieses Repos (Branch `main`, Ordner `/`). In Safari über �
 | `lib/` | JUnit und Hamcrest |
 | `vendor/java-web/` | Java im Browser, unverändert aus npm `@project516/java-web` 0.1.3 |
 | `vendor/codemirror/` | CodeMirror 5.65.16 |
-| `fonts/` | JetBrains Mono |
 
 Kein Build-Schritt: Datei ändern, committen, fertig.
 
@@ -45,7 +44,6 @@ Kein Build-Schritt: Datei ändern, committen, fertig.
 - OpenJDK-Klassenbibliothek: Lizenztexte in `vendor/java-web/jdk/legal/`
 - CodeMirror: MIT, `vendor/codemirror/LICENSE`
 - JUnit und Hamcrest: siehe `lib/HINWEIS.txt`
-- JetBrains Mono: SIL Open Font License, `fonts/LICENSE.txt`
 
 ## Vergleich mit CheerpJ
 

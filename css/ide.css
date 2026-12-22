@@ -278,7 +278,7 @@ html body.v-ide.mode-e{
   --syn-const: #79c0ff;
   --syn-ann: #d2a8ff;
   --font-ui: -apple-system, system-ui, sans-serif;
-  --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --r-ctl: 8px;
