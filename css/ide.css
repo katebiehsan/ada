@@ -542,6 +542,8 @@ body.v-ide.mode-e .edt{ min-width: 0; height: 36px; display: inline-flex; align-
 body.v-ide.mode-e .edt .m{ color: var(--text2); flex: none; }
 body.v-ide.mode-e .edt b{ font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.v-ide.mode-e .edt svg{ width: 20px; height: 20px; color: var(--text2); flex: none; transition: transform 200ms var(--ease-out); }
+body.v-ide.mode-e .edt{ position: relative; }
+body.v-ide.mode-e .edt::before{ content: ""; position: absolute; inset: -4px 0; }
 body.v-ide.mode-e .edt:active{ transform: scale(0.97); background: var(--hl); }
 body.v-ide.mode-e .edt[aria-expanded="true"]{ background: var(--sb-raised); }
 body.v-ide.mode-e .edt[aria-expanded="true"] svg{ transform: rotate(180deg); }
