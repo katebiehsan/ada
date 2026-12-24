@@ -5,9 +5,9 @@
   --sb-bar: #1f1f1f; /* Fläche für Chips, Knöpfe, Felder */
   --sb-surface: #1f1f1f;
   --sb-raised: #3b3b3b;
-  --sb-line-soft: #222222;
-  --sb-line: #222222;
-  --sb-sep: #222222; /* Trennlinien zwischen Zeilen und Abschnitten: bewusst dunkler als Apples separator (Entscheidung 16.11.2026) */
+  --sb-line-soft: #ffffff0a;
+  --sb-line: #ffffff0a;
+  --sb-sep: #ffffff0a; /* Trennlinien zwischen Zeilen und Abschnitten: bewusst dunkler als Apples separator (Entscheidung 16.11.2026) */
   --sb-sep-w: .5px; /* Linienstärke: eine Haarlinie, auf dem iPhone genau ein Geräte-Pixel */
   --sb-ink: #efefef;
   --sb-text2: #9c9c9c; /* secondaryLabel */

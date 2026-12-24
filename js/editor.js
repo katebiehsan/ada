@@ -847,7 +847,11 @@ function preboot() {
     res => { if (!res.stopped) { syncEl.dataset.s = 'ok'; bootEl.textContent = 'Java 25 bereit'; } },
     () => { syncEl.dataset.s = 'slow'; bootEl.textContent = 'Java noch nicht geladen'; });
   // Erst wenn Java laeuft, den Rest fuer offline holen, damit der Start nicht warten muss.
-  warm.then(() => window.Offline?.start());
+  // Auf dem iPhone nicht ungefragt 134 MB laden (auch im Mobilfunk): dort startet es erst über Einstellungen → Offline; schon geladenes Java wird erkannt
+  warm.then(async () => {
+    if (phone() && !S.pref.offline && window.caches && (await (await caches.open('ada-java-0.1.3')).keys()).length) { S.pref.offline = true; lsSet(LS_PREF, S.pref); }
+    if (!phone() || S.pref.offline) window.Offline?.start();
+  });
 }
 
 let queue = [], flushT = 0, errText = '', askT = 0, tickT = 0;
@@ -1295,18 +1299,22 @@ function infoSheet() {
 }
 function offlineLine() {
   const p = h('p', { 'aria-live': 'polite' });
+  if (window.Offline && phone() && !S.pref.offline) {
+    const b = h('button', { class: 'btn', type: 'button', onclick: () => { S.pref.offline = true; lsSet(LS_PREF, S.pref); b.replaceWith(p); window.Offline.watch(t => { p.textContent = t; }); window.Offline.start(); } }, 'Java für offline laden (134 MB)');
+    return b;
+  }
   if (window.Offline) window.Offline.watch(t => { p.textContent = t; });
   return p;
 }
 function toggle(label, key, help) {
   const on = S.pref[key] !== false;
-  const grp = h('div', { class: 'opts two', role: 'group', 'aria-label': label }, [[true, 'An'], [false, 'Aus']].map(([v, l]) =>
-    h('button', { 'aria-pressed': on === v ? 'true' : 'false', onclick: ev => {
-      S.pref[key] = v; lsSet(LS_PREF, S.pref);
-      if (key === 'pairs') cm.setOption('autoCloseBrackets', v);
-      [...grp.children].forEach(c => c.setAttribute('aria-pressed', c === ev.currentTarget));
-    } }, l)));
-  return h('div', { class: 'field' }, h('div', { class: 'lbl' }, label), grp, help ? h('div', { class: 'small', style: 'font-size:13px;color:var(--text2)' }, help) : null);
+  const sw = h('button', { class: 'sw', type: 'button', role: 'switch', 'aria-label': label, 'aria-checked': on ? 'true' : 'false', onclick: () => {
+    const v = sw.getAttribute('aria-checked') !== 'true';
+    S.pref[key] = v; lsSet(LS_PREF, S.pref);
+    if (key === 'pairs') cm.setOption('autoCloseBrackets', v);
+    sw.setAttribute('aria-checked', v ? 'true' : 'false');
+  } }, h('i'));
+  return h('div', { class: 'field' }, h('div', { class: 'swrow' }, h('span', null, label), sw), help ? h('div', { class: 'small', style: 'font-size:13px;color:var(--text2)' }, help) : null);
 }
 function setSize(k) {
   S.pref.size = k; lsSet(LS_PREF, S.pref);
