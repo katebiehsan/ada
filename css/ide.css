@@ -652,3 +652,33 @@ body.v-ide.mode-e .sync[data-s="ok"]{ visibility: hidden; }
 
 /* Eingetipptes */
 body.v-ide.mode-e .note textarea, body.v-ide.mode-e .cin input, body.v-ide.mode-e .field input[type="text"], body.v-ide.mode-e .fbar input{ color: #efefef; }
+
+/* ---------- iPad quer und breiter: Konsole rechts neben dem Code (Startseite C, 24.12.2026) ----------
+   Hochkant und auf dem iPhone bleibt sie unten. Der Code rückt sofort an seinen Platz, nur die Fläche gleitet (transform). */
+@media (min-width: 900px) and (orientation: landscape){
+  html{ --con-w: 20rem; --con-zu: 2.75rem; --con-r: calc(var(--con-w) + env(safe-area-inset-right, 0px)); }
+  html:has(.panes.con-off){ --con-r: calc(var(--con-zu) + env(safe-area-inset-right, 0px)); }
+  body.v-ide.mode-e #rt-bar{ margin-right: var(--con-r); padding-right: 0.75rem; }
+  body.v-ide.mode-e #ed-app .panes, body.v-ide.mode-e #ed-app .panes.con-off{ grid-template-rows: minmax(0, 1fr); gap: 0; padding-right: calc(var(--con-r) + 0.75rem); transition: none; }
+  body.v-ide.mode-e .pane.code{ border-color: transparent; }
+  body.v-ide.mode-e .pane.console{
+    position: fixed; z-index: 10; top: 0; right: 0; width: calc(var(--con-w) + env(safe-area-inset-right, 0px)); height: var(--app-h, 100%);
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 0; border: 0; border-left: 1px solid var(--line-soft); border-radius: 0; background: var(--card);
+    transition: transform 220ms var(--ease-out);
+  }
+  body.v-ide.mode-e .panes.con-off .pane.console{ transform: translateX(calc(var(--con-w) - var(--con-zu))); }
+  body.v-ide.mode-e .panes:is(.con-snap, .con-drag) .pane.console{ transition: none; }
+  body.v-ide.mode-e .chead{ height: var(--ide-bar); padding: 0 1rem 0 1.25rem; cursor: pointer; }
+  body.v-ide.mode-e .panes.con-off .chead{ width: var(--con-zu); height: auto; flex: 1; padding: 1rem 0; writing-mode: vertical-rl; gap: 0.75rem; }
+  body.v-ide.mode-e .cscroll{ padding: 0.5rem 1.25rem 1.25rem; }
+  body.v-ide.mode-e .panes.con-off .pane.console :is(.cscroll, .cin){ display: none; }
+  body.v-ide.mode-e .cin{ padding-left: 1.25rem; padding-right: 0.75rem; }
+  body.v-ide.mode-e .cin input{ background: var(--well); }
+  /* Griff an der linken Kante, mit breiter Fangfläche */
+  body.v-ide.mode-e .cgrip{ top: 50%; left: 0.25rem; width: 4px; height: 36px; margin: -18px 0 0; pointer-events: auto; cursor: col-resize; touch-action: none; }
+  body.v-ide.mode-e .cgrip::before{ content: ""; position: absolute; inset: -40vh -0.5rem; }
+}
+@media (min-width: 900px) and (orientation: landscape){
+  /* Meldungen mittig über dem Code statt über der Kante zur Konsole */
+  body.v-ide.mode-e .sbt-toaster{ --sbt-bottom: 20px; left: calc(50% - var(--con-r) / 2); }
+}
