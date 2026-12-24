@@ -711,9 +711,10 @@ function renderBar() {
   document.title = f ? f.name + ' – Ada' : 'Ada';
 }
 function closeOverlay() { setMenu(false); }
-// Konsole immer unten: schmal als Statusleiste, aufgeklappt in der zuletzt gezogenen Höhe (⌘J).
+// iPad quer: Konsole rechts neben dem Code, anfangs offen. Sonst unten: schmal als Statusleiste, aufgeklappt in der zuletzt gezogenen Höhe (⌘J).
 // Die ganze Kopfzeile ist der Griff: tippen klappt ein/aus, ziehen folgt dem Finger und rastet beim Loslassen ein.
 const CON_BAR = 38, CON_MIN = 96, CODE_MIN = 140;
+const SIDE = matchMedia('(min-width: 900px) and (orientation: landscape)');
 function conOn() { return !panes.classList.contains('con-off'); }
 function conMax() { return Math.max(CON_MIN, panes.clientHeight - CODE_MIN); }
 function setConH(px, save) {
@@ -721,9 +722,15 @@ function setConH(px, save) {
   panes.style.setProperty('--con-h', v + 'px');
   if (save) { S.pref.conH = v; lsSet(LS_PREF, S.pref); }
 }
+function setConW(px, save) {
+  const v = Math.round(Math.min(window.innerWidth * 0.6, Math.max(240, px)));
+  document.documentElement.style.setProperty('--con-w', v + 'px');
+  if (save) { S.pref.conW = v; lsSet(LS_PREF, S.pref); }
+}
 function setCon(open, anim) {
   if (open === conOn()) return;
-  if (open && !panes.style.getPropertyValue('--con-h') && panes.clientHeight) setConH(panes.clientHeight / 3, false);
+  if (SIDE.matches && anim) { S.pref.conSide = open; lsSet(LS_PREF, S.pref); }
+  if (open && !SIDE.matches && !panes.style.getPropertyValue('--con-h') && panes.clientHeight) setConH(panes.clientHeight / 3, false);
   if (!anim) panes.classList.add('con-snap');
   panes.classList.toggle('con-off', !open);
   conHead.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -732,12 +739,48 @@ function setCon(open, anim) {
   if (anim && !REDUCE) setTimeout(done, 260); else requestAnimationFrame(() => requestAnimationFrame(done));
 }
 function showCon() { if (!conOn()) setCon(true, true); }
-setCon(false, false);
+// Beim Start und beim Drehen: rechts offen (oder wie zuletzt gelassen), unten zu
+function conLage() {
+  conHead.title = 'Tippen: ein- oder ausklappen (' + (IS_MAC ? '⌘' : 'Strg') + ' J) · Ziehen: ' + (SIDE.matches ? 'Breite' : 'Höhe');
+  if (S.pref.conW) setConW(S.pref.conW, false);
+  setCon(SIDE.matches && S.pref.conSide !== false, false);
+  requestAnimationFrame(() => cm.refresh());
+}
+setCon(false, false); conLage();
+SIDE.addEventListener('change', conLage);
 if (S.pref.conH) requestAnimationFrame(() => setConH(S.pref.conH, false));
 window.addEventListener('resize', () => { if (S.pref.conH) setConH(S.pref.conH, false); }); // nicht speichern: die Tastatur soll die gewählte Höhe nicht verkleinern
+// iPad quer: an der Kante oder am Kopf ziehen ändert die Breite, tippen klappt ein und aus
+function zieheBreite(e) {
+  const el = e.currentTarget, x0 = e.clientX, open0 = conOn(), w0 = open0 ? paneCon.getBoundingClientRect().width : 44;
+  el.setPointerCapture(e.pointerId);
+  let dragging = false, w = w0, raf = 0;
+  const apply = () => { raf = 0; document.documentElement.style.setProperty('--con-w', Math.round(w) + 'px'); cm.refresh(); };
+  const move = ev => {
+    if (!dragging) {
+      if (Math.abs(x0 - ev.clientX) < 4) return;
+      dragging = true; panes.classList.add('con-drag'); panes.classList.remove('con-off');
+    }
+    w = Math.min(window.innerWidth * 0.6, Math.max(44, w0 + x0 - ev.clientX));
+    if (!raf) raf = requestAnimationFrame(apply);
+  };
+  const up = ev => {
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!dragging) { if (ev.type === 'pointerup' && el === conHead) setCon(!open0, true); return; }
+    const open = w >= 160;
+    setConW(open ? w : S.pref.conW || 320, open);
+    panes.classList.remove('con-drag');
+    if (!open) setCon(false, true); else { S.pref.conSide = true; lsSet(LS_PREF, S.pref); conHead.setAttribute('aria-expanded', 'true'); }
+    cm.refresh();
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+conGrip.addEventListener('pointerdown', e => { if (SIDE.matches && !(e.button > 0)) { e.preventDefault(); zieheBreite(e); } });
 conHead.addEventListener('pointerdown', e => {
   if (e.button > 0 || e.target.closest('button')) return;
   e.preventDefault();
+  if (SIDE.matches) { zieheBreite(e); return; }
   const noSel = ev => ev.preventDefault();
   document.addEventListener('selectstart', noSel, true);
   const sel0 = window.getSelection && window.getSelection(); if (sel0 && sel0.rangeCount) sel0.removeAllRanges();
