@@ -299,6 +299,22 @@ if (window.visualViewport) {
   const fit = () => { document.documentElement.style.setProperty('--app-h', Math.round(vv.height) + 'px'); };
   vv.addEventListener('resize', fit); fit();
 }
+// iPad im Fenster statt im Vollbild: Platz für die Fensterknöpfe (css/app.css). Safari meldet den Bildschirm immer hochkant.
+if (TOUCH && !IS_PHONE && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
+  const kurz = Math.min(screen.width, screen.height), lang = Math.max(screen.width, screen.height), root = document.documentElement;
+  const nah = (a, b) => Math.abs(a - b) <= 4;
+  const pruefe = () => {
+    const w = innerWidth, hoch = nah(w, kurz) && innerHeight > w;
+    let fenster = !(nah(w, lang) || hoch);
+    // Volle Breite, aber niedriger: Fenster, außer die Bildschirmtastatur nimmt den Platz (dann bleibt der Stand)
+    if (!fenster && (hoch ? lang : kurz) - innerHeight > 100) {
+      const a = document.activeElement;
+      fenster = a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) ? root.hasAttribute('data-fenster') : true;
+    }
+    root.toggleAttribute('data-fenster', fenster);
+  };
+  addEventListener('resize', pruefe); pruefe();
+}
 
 // ---------- Editor ----------
 const cm = CodeMirror(edHost, {
@@ -749,7 +765,10 @@ function conLage() {
 setCon(false, false); conLage();
 SIDE.addEventListener('change', conLage);
 if (S.pref.conH) requestAnimationFrame(() => setConH(S.pref.conH, false));
-window.addEventListener('resize', () => { if (S.pref.conH) setConH(S.pref.conH, false); }); // nicht speichern: die Tastatur soll die gewählte Höhe nicht verkleinern
+window.addEventListener('resize', () => { // nicht speichern: Tastatur und kleines Fenster sollen die gewählte Größe nicht verkleinern
+  if (S.pref.conH) setConH(S.pref.conH, false);
+  if (S.pref.conW) setConW(S.pref.conW, false);
+});
 // iPad quer: an der Kante oder am Kopf ziehen ändert die Breite, tippen klappt ein und aus
 function zieheBreite(e) {
   const el = e.currentTarget, x0 = e.clientX, open0 = conOn(), w0 = open0 ? paneCon.getBoundingClientRect().width : 44;
@@ -785,7 +804,7 @@ conHead.addEventListener('pointerdown', e => {
   document.addEventListener('selectstart', noSel, true);
   const sel0 = window.getSelection && window.getSelection(); if (sel0 && sel0.rangeCount) sel0.removeAllRanges();
   conHead.setPointerCapture(e.pointerId);
-  const y0 = e.clientY, open0 = conOn(), h0 = paneCon.getBoundingClientRect().height, max = conMax();
+  const y0 = e.clientY, open0 = conOn(), h0 = panes.clientHeight - paneCode.offsetHeight, max = conMax();
   const samples = [{ y: y0, t: e.timeStamp }];
   let dragging = false, h = h0, raf = 0, cmH = h0;
   const apply = () => {

@@ -2,6 +2,8 @@
   /* Second Brain – gemeinsame Farbliste (Sonner dunkel). Die Bereiche verweisen hierauf.
      Editor-Code (IntelliJ New UI Dark) und Syntaxfarben bleiben bewusst eigene Werte. */
   --sb-bg: #191919; /* graphit, wie Notizen, Kartei, Kalender */
+  --sb-con: #202020; /* Konsole und ihre Kante zum Code (nach Vorlage, 30.12.2026) */
+  --sb-con-line: #2a2a2c;
   --sb-bar: #1f1f1f; /* Fläche für Chips, Knöpfe, Felder */
   --sb-surface: #1f1f1f;
   --sb-raised: #3b3b3b;
