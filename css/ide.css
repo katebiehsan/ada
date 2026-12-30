@@ -593,8 +593,7 @@ body.v-ide.mode-e #rt-bar .iconbtn.hist svg{ width: 24px; height: 24px; }
 body.v-ide.mode-e #rt-bar .iconbtn.hist:disabled{ opacity: 0.3; pointer-events: none; }
 
 /* ---------- Design-Update 21.12.2026 (Anthropic-Design-Skill) ----------
-   Code ist die Hauptfläche: dunkles Graphit (#191919), die Konsole ist etwas heller (#202020).
-   Gestaltet wird an einer Stelle kräftig: das Band über dem Code (Zeichen aus dem Ada-Icon) zeigt den Lauf. */
+   Code ist die Hauptfläche: dunkles Graphit (#191919), die Konsole ist etwas heller (#202020). */
 html body.v-ide.mode-e{ --code-row: rgba(255, 255, 255, 0.05); }
 /* Rahmenlos wie iPad quer (30.12.2026): der Code liegt frei, die Konsole ist eine Fläche bis an den Rand */
 body.v-ide.mode-e .panes, body.v-ide.mode-e #ed-app .panes{ padding: 0; gap: 0; }
@@ -618,18 +617,6 @@ body.v-ide.mode-e #rt-bar .btn.run{ width: 44px; min-width: 44px; min-height: 36
 body.v-ide.mode-e #rt-bar .btn.run:active{ transform: scale(0.97); }
 body.v-ide.mode-e #rt-bar .btn.run svg{ width: 26px; height: 26px; }
 body.v-ide.mode-e .info .row{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-/* Das Band: läuft das Programm, gleitet ein heller Strich über die Kante des Codes; am Ende wird er grün oder rot und verblasst */
-body.v-ide.mode-e .pane.code::before{ content: ""; position: absolute; z-index: 4; top: 0; left: 0; height: 2px; width: 100%; opacity: 0; pointer-events: none; transform-origin: left center; }
-body.v-ide.mode-e[data-run="busy"] .pane.code::before{ width: 32%; opacity: 1; background: linear-gradient(90deg, transparent, var(--ink) 35%, var(--ink) 65%, transparent); animation: e-ribbon 1300ms cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-body.v-ide.mode-e[data-run="ok"] .pane.code::before{ background: var(--ok); animation: e-ribbon-end 1600ms var(--ease-out) forwards; }
-body.v-ide.mode-e[data-run="bad"] .pane.code::before{ background: var(--bad); animation: e-ribbon-end 3000ms var(--ease-out) forwards; }
-@keyframes e-ribbon{ from { transform: translateX(-100%); } to { transform: translateX(312%); } }
-@keyframes e-ribbon-end{ 0% { opacity: 1; transform: scaleX(0); } 15% { opacity: 1; transform: scaleX(1); } 65% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce){
-  body.v-ide.mode-e[data-run="busy"] .pane.code::before{ width: 100%; opacity: 0.5; background: var(--ink); animation: none; }
-  body.v-ide.mode-e[data-run="ok"] .pane.code::before, body.v-ide.mode-e[data-run="bad"] .pane.code::before{ animation: e-ribbon-fade 1600ms linear forwards; }
-}
-@keyframes e-ribbon-fade{ 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 
 
 /* ---------- iPhone (22.12.2026, Design-Kritik). iPad und größer bleiben unverändert. ---------- */

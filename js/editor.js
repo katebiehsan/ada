@@ -861,18 +861,10 @@ function appendOut(segs) {
   }
   if (stick) scrollEnd();
 }
-// Das Band über dem Code zeigt den Lauf: läuft, fertig, Fehler
-function ribbon(kind) {
-  const st = kind === 'running' || kind === 'input' ? 'busy' : kind === 'done' ? 'ok' : kind === 'error' ? 'bad' : '';
-  const b = document.body;
-  if ((b.dataset.run || '') === st) return;
-  if (st) { delete b.dataset.run; void b.offsetWidth; b.dataset.run = st; } else delete b.dataset.run;
-}
 function setStatus(kind, text) {
   // Läuft schon: nur den Text tauschen, sonst startet der Spinner bei jedem Takt neu
   if (kind === 'running' && statusEl.dataset.s === kind) { statusEl.lastChild.textContent = text; return; }
   statusEl.dataset.s = kind;
-  ribbon(kind);
   const lead = kind === 'running' ? h('span', { class: 'spin', 'aria-hidden': 'true' })
     : kind === 'done' ? h('span', { style: 'display:contents', html: SFI('checkmark', { cls: 'check', b: 3 }) }) : null;
   statusEl.replaceChildren(...[lead, h('span', null, text)].filter(Boolean));
